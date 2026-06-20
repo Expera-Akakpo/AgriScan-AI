@@ -1,0 +1,22 @@
+{
+  "short_name": "AgriScan IA",
+  "name": "AgriScan IA: Crop Disease Diagnosis & Natural Remedies",
+  "description": "Progressive Web Application helping West African farmers diagnose crop pests, illnesses and access local audio guides and alerts.",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?q=80&w=192&auto=format&fit=crop",
+      "type": "image/jpeg",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?q=80&w=512&auto=format&fit=crop",
+      "type": "image/jpeg",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#FFF8E1",
+  "theme_color": "#1B5E20",
+  "display": "standalone",
+  "orientation": "portrait"
+}

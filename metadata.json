@@ -1,0 +1,6 @@
+{
+  "name": "AgriScan IA",
+  "description": "Progressive Web Application helping West African farmers diagnose crop diseases and find natural remedies with voice local languages and geo-alerts.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
