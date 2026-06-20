@@ -122,9 +122,9 @@ export default function GeoAlertsMap({
   const [newAlert, setNewAlert] = useState({
     disease: "Gale Bactérienne (Tomate)",
     crop: "Tomato",
-    latitude: userLatitude || 12.3714,
-    longitude: userLongitude || -1.5197,
-    region: userRegionName || "Ouagadougou",
+    latitude: userLatitude || 6.4481,
+    longitude: userLongitude || 2.3557,
+    region: userRegionName || "Abomey-Calavi",
     radius_km: 40,
     remedy_name: "Extrait Aqueux de Feuilles d'Eucalyptus"
   });
@@ -222,9 +222,9 @@ export default function GeoAlertsMap({
     return "bg-yellow-50 text-yellow-800 border-yellow-200";
   };
 
-  // Coordinates helper for center (Koudougou default)
-  const currentLat = userLatitude || 12.2531;
-  const currentLon = userLongitude || -2.3619;
+  // Coordinates helper for center (Abomey-Calavi default)
+  const currentLat = userLatitude || 6.4481;
+  const currentLon = userLongitude || 2.3557;
 
   return (
     <div className="bg-white border border-earth/10 rounded-[32px] p-6 shadow-xs flex flex-col gap-6 text-left">
@@ -331,7 +331,7 @@ export default function GeoAlertsMap({
           <div className="relative w-full flex items-center justify-between z-10">
             <span className="text-[10px] font-black text-soil bg-white px-2.5 py-1 rounded-xl border border-earth/10 flex items-center gap-1 shadow-xs">
               <MapPin className="h-3.5 w-3.5 text-primary" />
-              <span>Champ : {userRegionName || "Koudougou"}</span>
+              <span>Champ : {userRegionName || "Abomey-Calavi"}</span>
             </span>
             <span className="text-[9.5px] uppercase font-black text-red-700 bg-red-100 px-2.5 py-1 rounded-xl border border-red-200 animate-pulse">
               🛡️ Zone Sous Protection

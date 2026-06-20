@@ -59,7 +59,7 @@ export default function App() {
   } | null>(null);
 
   // Audio guidelines language override
-  const [selectedAudioLang, setSelectedAudioLang] = useState<'fr' | 'bm' | 'en'>("fr");
+  const [selectedAudioLang, setSelectedAudioLang] = useState<'fr' | 'bm' | 'en' | 'fon' | 'yo'>("fr");
 
   // Notification and simulation states
   const [notifications, setNotifications] = useState<AppNotification[]>([
@@ -76,20 +76,20 @@ export default function App() {
     {
       id: "notif-2",
       title: "🏢 Action ONG Locale",
-      message: "L'ONG Sahel Bio-Solutions de Koudougou déploie une équipe mobile d'aide biologique d'urgence.",
+      message: "L'ONG Bénin Bio-Solutions de Cotonou déploie une équipe mobile d'aide biologique d'urgence.",
       type: "ngo_intervention",
       created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
       read: true
     },
     {
       id: "notif-3",
-      title: "🌍 Alerte Hors Zone (Bobo-Dioulasso)",
-      message: "Mildiou de la Patate détecté par un cultivateur à Bobo-Dioulasso (~330 km). Traitements locaux suggérés.",
+      title: "🌍 Alerte Hors Zone (Parakou)",
+      message: "Mildiou de la Patate détecté par un cultivateur à Parakou (~310 km). Traitements locaux suggérés.",
       type: "urgent_disease",
       created_at: new Date(Date.now() - 3600000 * 5).toISOString(),
       read: false,
       crop: "Potato",
-      distance_km: 330.0
+      distance_km: 310.0
     }
   ]);
   const [showNotificationsList, setShowNotificationsList] = useState(false);
@@ -168,44 +168,44 @@ export default function App() {
       {
         id: "alert-1",
         disease: "Gale Bactérienne (Tomate)",
-        latitude: 12.2540,
-        longitude: -2.3650,
+        latitude: 6.4481,
+        longitude: 2.3557,
         radius_km: 40,
         is_active: true,
         crop: "Tomato",
-        region: "Koudougou Nord",
+        region: "Abomey-Calavi (Atlantique)",
         created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
-        farmer_name: "Fatoumata Sawadogo",
-        farmer_phone: "+22670123456",
+        farmer_name: "Sidoine Soglo",
+        farmer_phone: "+22997123456",
         local_language: "fr"
       },
       {
         id: "alert-2",
         disease: "Rouille Commune (Maïs)",
-        latitude: 12.3800,
-        longitude: -1.5120,
+        latitude: 6.3654,
+        longitude: 2.4183,
         radius_km: 40,
         is_active: true,
         crop: "Corn",
-        region: "Ouaga Est",
+        region: "Cotonou (Littoral)",
         created_at: new Date(Date.now() - 3600000 * 24).toISOString(),
-        farmer_name: "Salif Ouédraogo",
-        farmer_phone: "+22676781234",
+        farmer_name: "Victoire Dossou",
+        farmer_phone: "+22995781234",
         local_language: "fr"
       },
       {
         id: "alert-3",
         disease: "Mildiou de la Pomme de terre",
-        latitude: 11.1850,
-        longitude: -4.3000,
+        latitude: 6.4969,
+        longitude: 2.6289,
         radius_km: 40,
         is_active: true,
         crop: "Potato",
-        region: "Bobo-Dioulasso",
+        region: "Porto-Novo (Ouémé)",
         created_at: new Date(Date.now() - 3600000 * 48).toISOString(),
-        farmer_name: "Moussa Diallo",
-        farmer_phone: "+22665892345",
-        local_language: "bm"
+        farmer_name: "Codjo Ulrich AKAKPO",
+        farmer_phone: "+22961892345",
+        local_language: "fon"
       }
     ]);
 
@@ -460,20 +460,20 @@ export default function App() {
       const newAlert: GeoAlert = {
         id: "alert-" + Math.random().toString(36).substr(2, 9),
         disease: `${diagResult.disease_name}`,
-        latitude: userProfile?.latitude || 12.2531,
-        longitude: userProfile?.longitude || -2.3619,
+        latitude: userProfile?.latitude || 6.4481,
+        longitude: userProfile?.longitude || 2.3557,
         radius_km: 40,
         is_active: true,
         created_at: new Date().toISOString(),
         crop: selectedRemedy?.crop || "Tomato",
-        region: userProfile?.region || "Koudougou",
+        region: userProfile?.region || "Abomey-Calavi",
         remedy_name: calculatedRemedyName,
         remedy_id: selectedRemedy?.disease_id,
         date_time: new Date().toISOString(),
         confirmed_by_ngo: false,
         intervened: false,
-        farmer_name: userProfile?.full_name || "Maraîcher AgriScan",
-        farmer_phone: userProfile?.phone || "+22675908978",
+        farmer_name: userProfile?.full_name || "Sébastien Soglo",
+        farmer_phone: userProfile?.phone || "+22997123456",
         local_language: userProfile?.local_language || "fr"
       };
 
@@ -963,9 +963,11 @@ export default function App() {
                         onChange={(e) => setSelectedAudioLang(e.target.value as any)}
                         className="text-xs bg-cream border border-earth/25 rounded-lg px-2 py-1 text-stone-700 font-semibold"
                       >
-                        <option value="fr">Français (French)</option>
-                        <option value="bm">Bambara (bm)</option>
-                        <option value="en">English (US)</option>
+                        <option value="fr">Français 🇫🇷</option>
+                        <option value="fon">Fon 🇧🇯</option>
+                        <option value="yo">Yoruba 🇧🇯</option>
+                        <option value="bm">Bambara 🇲🇱/🇧🇫</option>
+                        <option value="en">English 🇬🇧</option>
                       </select>
                     </div>
                   </div>
@@ -1234,9 +1236,11 @@ export default function App() {
                       }}
                       className="w-full text-xs bg-white border border-stone-200 rounded-xl p-3 text-stone-700 font-bold cursor-pointer focus:outline-none"
                     >
-                      <option value="fr">Français (French)</option>
-                      <option value="bm">Bambara (bm) - MMS model</option>
-                      <option value="en">English (US)</option>
+                      <option value="fr">Français 🇫🇷</option>
+                      <option value="fon">Fon 🇧🇯</option>
+                      <option value="yo">Yoruba 🇧🇯</option>
+                      <option value="bm">Bambara 🇲🇱/🇧🇫</option>
+                      <option value="en">English 🇬🇧</option>
                     </select>
                     <p className="text-[10px] text-stone-400 mt-2 leading-tight font-medium">
                        Sauvegarde automatiquement vers votre appareil local et votre profil Supabase cloud.
@@ -1249,7 +1253,7 @@ export default function App() {
                 <div className="bg-stone-50 border border-stone-150 p-4 rounded-2xl text-xs text-stone-600 flex justify-between items-center flex-wrap gap-2 shadow-xs">
                   <div className="flex items-center gap-1.5 font-semibold">
                     <MapPin className="h-4.5 w-4.5 text-[#1B5E20]" />
-                    <span><strong>Coordonnées Gps :</strong> Lat: {userProfile.latitude ?? 12.2531}, Lon: {userProfile.longitude ?? -2.3619}</span>
+                    <span><strong>Coordonnées Gps :</strong> Lat: {userProfile.latitude ?? 6.4481}, Lon: {userProfile.longitude ?? 2.3557}</span>
                   </div>
                   <button
                     onClick={() => {

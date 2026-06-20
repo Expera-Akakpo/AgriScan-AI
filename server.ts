@@ -104,49 +104,72 @@ Only output labels matching those from the pre-defined target classes list.
 Provide your top 3 matching classes with realistic confidence score probabilities (numbers between 0.0 and 1.0, descending order). Make sure the score of the most likely class represents your true pathological evaluation of the depicted leaf symptoms.`;
 
           let response;
-          const maxAttempts = 3;
-          let delayMs = 400;
-          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-            try {
-              response = await ai.models.generateContent({
-                model: "gemini-3.5-flash",
-                contents: [imagePart, prompt],
-                config: {
-                  responseMimeType: "application/json",
-                  responseSchema: {
-                    type: Type.OBJECT,
-                    properties: {
-                      results: {
-                        type: Type.ARRAY,
-                        items: {
-                          type: Type.OBJECT,
-                          properties: {
-                            label: {
-                              type: Type.STRING,
-                              description: "Exact plant disease or healthy label from the classes list.",
+          const modelsToTry = ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview"];
+          let lastErr = null;
+
+          for (const modelName of modelsToTry) {
+            console.log(`Resilience strategy: Attempting call with model: ${modelName}...`);
+            const maxModelAttempts = 3;
+            let currentDelay = 1500; // start with 1.5 seconds wait
+
+            for (let attempt = 1; attempt <= maxModelAttempts; attempt++) {
+              try {
+                console.log(`Model ${modelName}: Attempt ${attempt}/${maxModelAttempts}...`);
+                response = await ai.models.generateContent({
+                  model: modelName,
+                  contents: [imagePart, prompt],
+                  config: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                      type: Type.OBJECT,
+                      properties: {
+                        results: {
+                          type: Type.ARRAY,
+                          items: {
+                            type: Type.OBJECT,
+                            properties: {
+                              label: {
+                                type: Type.STRING,
+                                description: "Exact plant disease or healthy label from the classes list.",
+                              },
+                              score: {
+                                type: Type.NUMBER,
+                                description: "Confidence/probability of this class as a number between 0.0 and 1.0.",
+                              },
                             },
-                            score: {
-                              type: Type.NUMBER,
-                              description: "Confidence/probability of this class as a number between 0.0 and 1.0.",
-                            },
+                            required: ["label", "score"],
                           },
-                          required: ["label", "score"],
                         },
                       },
+                      required: ["results"],
                     },
-                    required: ["results"],
                   },
-                },
-              });
-              break; // Success, stop retrying
-            } catch (err: any) {
-              console.warn(`Gemini Vision attempt ${attempt} encountered error:`, err.message || err);
-              if (attempt === maxAttempts) {
-                throw err; // Rethrow to trigger main fallback on final failure
+                });
+
+                if (response && response.text) {
+                  console.log(`Resilience strategy: Successfully classified with model: ${modelName} on attempt ${attempt}`);
+                  break; // Success! Break the attempt loop
+                }
+              } catch (err: any) {
+                console.warn(`Model ${modelName} attempt ${attempt} failed:`, err.message || err);
+                lastErr = err;
+                
+                // Wait and retry if we have retries left
+                if (attempt < maxModelAttempts) {
+                  console.log(`Waiting ${currentDelay}ms before retrying ${modelName}...`);
+                  await new Promise(resolve => setTimeout(resolve, currentDelay));
+                  currentDelay *= 2; // Exponential backoff spacing
+                }
               }
-              await new Promise(resolve => setTimeout(resolve, delayMs));
-              delayMs *= 2.5; // Exponential backoff spacing
             }
+
+            if (response && response.text) {
+              break; // Success! Stop checking other models
+            }
+          }
+
+          if (!response && lastErr) {
+            throw lastErr; // Rethrow to trigger HF or local fallback code
           }
 
           if (response && response.text) {
@@ -178,6 +201,7 @@ Provide your top 3 matching classes with realistic confidence score probabilitie
               "Content-Type": "application/octet-stream",
             },
             body: imageBuffer,
+            signal: AbortSignal.timeout(6000),
           });
 
           if (!hfResponse.ok) {

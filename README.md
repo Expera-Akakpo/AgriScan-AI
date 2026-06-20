@@ -1,6 +1,6 @@
 # 🌿 AgriScan IA (MVP)
 
-**AgriScan IA** is a rich Progressive Web Application (PWA) designed to support smallholder farmers in West Africa (especially Burkina Faso). By simply taking a photo, farmers can instantly diagnose crop illnesses, receive **organic, scientifically-validated remedies**, listen to instructions parsed as **speech (TTS) in local languages (including Bambara)**, and coordinate regional alerts to block disease propagation.
+**AgriScan IA** is a rich Progressive Web Application (PWA) designed to support smallholder farmers in West Africa (especially Benin). By simply taking a photo, farmers can instantly diagnose crop illnesses, receive **organic, scientifically-validated remedies**, listen to instructions parsed as **speech (TTS) in local languages (including Fon and Yoruba)**, and coordinate regional alerts to block disease propagation.
 
 ---
 

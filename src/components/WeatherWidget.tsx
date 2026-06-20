@@ -212,11 +212,14 @@ export default function WeatherWidget({ latitude, longitude, regionName }: Weath
             defaultValue=""
           >
             <option value="" disabled>Changer de ville...</option>
-            <option value="ouagadougou">Ouagadougou (Centre)</option>
-            <option value="bobodioulasso">Bobo-Dioulasso (Hauts-Bassins)</option>
-            <option value="koudougou">Koudougou (Centre-Ouest)</option>
-            <option value="ouahigouya">Ouahigouya (Nord)</option>
-            <option value="banfora">Banfora (Cascades)</option>
+            <option value="abomeycalavi">Abomey-Calavi (Atlantique)</option>
+            <option value="cotonou">Cotonou (Littoral)</option>
+            <option value="portonovo">Porto-Novo (Ouémé)</option>
+            <option value="parakou">Parakou (Borgou)</option>
+            <option value="abomey">Abomey (Zou)</option>
+            <option value="djougou">Djougou (Donga)</option>
+            <option value="natitingou">Natitingou (Atacora)</option>
+            <option value="ouagadougou">Ouagadougou (Burkina Faso)</option>
             <option value="bamako">Bamako (Mali)</option>
           </select>
           <button 
