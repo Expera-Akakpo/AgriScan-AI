@@ -1,18 +1,50 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
+:root {
+  --primary: #1B5E20;
+  --leaf: #4CAF50;
+  --mango: #F9A825;
+  --earth: #5D4037;
+  --cream: #FFF8E1;
+  --cream-dark: #F5E6BE;
+  --soil: #3E2723;
+  
+  --bg-card: #ffffff;
+  --bg-stone-50: #f5f5f4;
+  --border-stone-150: #e7e5e4;
+  --text-main: #1c1917;
+  --text-muted: #78716c;
+}
+
+.dark {
+  --primary: #4CAF50;          /* Vibrant Leaf Green for better contrast on dark backgrounds */
+  --leaf: #81C784;             /* Soft light green for high readability */
+  --mango: #FFD54F;            /* Harvest Gold / Warm Yellow */
+  --earth: #A1887F;            /* Soft earthy gray-brown */
+  --cream: #121A13;            /* Rich dark forest night background */
+  --cream-dark: #0A0F0B;       /* Ultra-deep shade for container background shading */
+  --soil: #E8F5E9;             /* Bright, comfortable bone-white/green for high contrast text */
+  
+  --bg-card: #18221A;          /* Deep forest black-green card background */
+  --bg-stone-50: #0E1510;      /* Dark green-stone inner panels */
+  --border-stone-150: #253328; /* Subdued forest green lines */
+  --text-main: #E8F5E9;        /* Warm light text */
+  --text-muted: #A5D6A7;       /* Soft light green-gray */
+}
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Outfit", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-primary: #1B5E20;      /* Deep Forest Green */
-  --color-leaf: #4CAF50;         /* Vibrant Leaf Green */
-  --color-mango: #F9A825;        /* Harvest Gold / Mango */
-  --color-earth: #5D4037;        /* Earthy Brown */
-  --color-cream: #FFF8E1;        /* Fresh Cream / Soil */
-  --color-cream-dark: #F5E6BE;   /* Cream shadow */
-  --color-soil: #3E2723;         /* Warm Dark Text */
+  --color-primary: var(--primary);
+  --color-leaf: var(--leaf);
+  --color-mango: var(--mango);
+  --color-earth: var(--earth);
+  --color-cream: var(--cream);
+  --color-cream-dark: var(--cream-dark);
+  --color-soil: var(--soil);
 }
 
 /* Custom Scrollbars */
@@ -21,14 +53,14 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFF8E1;
+  background: var(--cream-dark);
 }
 ::-webkit-scrollbar-thumb {
-  background: #5D4037;
+  background: var(--primary);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #1B5E20;
+  background: var(--leaf);
 }
 
 /* Smooth active button overlays */
@@ -39,3 +71,73 @@ button, a {
 .font-display {
   font-family: var(--font-display);
 }
+
+/* Global Dark Mode Class Overrides for Existing Tailwind Classes */
+.dark .bg-white {
+  background-color: var(--bg-card) !important;
+}
+
+.dark .bg-stone-50 {
+  background-color: var(--bg-stone-50) !important;
+}
+
+.dark .border-earth\/10 {
+  border-color: rgba(76, 175, 80, 0.15) !important;
+}
+
+.dark .border-earth\/15 {
+  border-color: rgba(76, 175, 80, 0.2) !important;
+}
+
+.dark .border-stone-150, .dark .border-stone-100 {
+  border-color: var(--border-stone-150) !important;
+}
+
+.dark .text-stone-900, .dark .text-stone-800, .dark .text-stone-700, .dark .text-stone-600 {
+  color: var(--text-main) !important;
+}
+
+.dark .text-stone-500, .dark .text-stone-400 {
+  color: var(--text-muted) !important;
+}
+
+.dark .text-soil {
+  color: var(--soil) !important;
+}
+
+/* Sub-panels and special details */
+.dark .bg-\[\#FFF8E1\] {
+  background-color: #1A251C !important;
+}
+
+.dark .bg-\[\#FFF8E1\]\/35 {
+  background-color: #0E140F !important;
+}
+
+.dark .bg-stone-50\/70 {
+  background-color: #111A13 !important;
+}
+
+.dark .hover\:bg-white:hover {
+  background-color: var(--bg-card) !important;
+}
+
+.dark .hover\:bg-stone-50:hover {
+  background-color: var(--bg-stone-50) !important;
+}
+
+.dark input[type="text"], .dark select, .dark textarea {
+  background-color: var(--bg-stone-50) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-stone-150) !important;
+}
+
+.dark nav {
+  background-color: rgba(24, 34, 26, 0.95) !important;
+  border-top-color: var(--border-stone-150) !important;
+}
+
+.dark .text-\[\#1B5E20\] {
+  color: var(--primary) !important;
+}
+

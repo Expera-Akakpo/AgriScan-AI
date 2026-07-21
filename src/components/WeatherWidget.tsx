@@ -162,11 +162,6 @@ export default function WeatherWidget({ latitude, longitude, regionName }: Weath
       abomey: { lat: 7.1856, lon: 2.0519, label: "Abomey, Bénin" },
       djougou: { lat: 9.7085, lon: 1.6661, label: "Djougou, Bénin" },
       natitingou: { lat: 10.3023, lon: 1.3756, label: "Natitingou, Bénin" },
-      ouagadougou: { lat: 12.3714, lon: -1.5197, label: "Ouagadougou, Burkina Faso" },
-      bobodioulasso: { lat: 11.1813, lon: -4.2959, label: "Bobo-Dioulasso, Burkina Faso" },
-      koudougou: { lat: 12.2531, lon: -2.3619, label: "Koudougou, Burkina Faso" },
-      ouahigouya: { lat: 13.5794, lon: -2.4214, label: "Ouahigouya, Burkina Faso" },
-      bamako: { lat: 12.6272, lon: -7.9953, label: "Bamako, Mali" },
     };
 
     const cleanInput = customRegionName.toLowerCase().replace(/[\s-]/g, "");
@@ -192,7 +187,7 @@ export default function WeatherWidget({ latitude, longitude, regionName }: Weath
   const getHumidityColor = (val: number) => {
     if (val > 75) return "text-red-700 font-bold bg-red-100 px-1.5 py-0.5 rounded";
     if (val > 60) return "text-mango font-semibold";
-    return "text-green-700";
+    return "text-primary";
   };
 
   return (
@@ -219,8 +214,6 @@ export default function WeatherWidget({ latitude, longitude, regionName }: Weath
             <option value="abomey">Abomey (Zou)</option>
             <option value="djougou">Djougou (Donga)</option>
             <option value="natitingou">Natitingou (Atacora)</option>
-            <option value="ouagadougou">Ouagadougou (Burkina Faso)</option>
-            <option value="bamako">Bamako (Mali)</option>
           </select>
           <button 
             onClick={() => fetchWeatherForecast(coords.lat, coords.lon)} 
@@ -241,7 +234,7 @@ export default function WeatherWidget({ latitude, longitude, regionName }: Weath
         <div className="flex flex-col gap-5">
           {/* Main banner */}
           {forecast[0] && (
-            <div className="p-5 bg-[#FFF8E1] border border-earth/10 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="p-5 bg-cream border border-earth/10 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 {getWeatherIcon(forecast[0].condition)}
                 <div>
@@ -266,7 +259,7 @@ export default function WeatherWidget({ latitude, longitude, regionName }: Weath
               </div>
 
               <div className="w-full md:max-w-[280px] bg-white p-4 rounded-xl border border-primary/20 text-xs text-stone-700 shadow-xs">
-                <span className="font-bold text-primary block mb-1">💡 Recommandation :</span>
+                <span className="font-bold text-primary block mb-1">Recommandation :</span>
                 {forecast[0].agriculturalAdvice}
               </div>
             </div>
@@ -285,7 +278,7 @@ export default function WeatherWidget({ latitude, longitude, regionName }: Weath
           </div>
           
           <div className="text-[11px] text-stone-600 border border-stone-100/50 pt-2 flex justify-between items-center bg-stone-50/50 p-3 rounded-2xl">
-            <span>💡 <strong>Mémo :</strong> Les champignons aiment l'humidité (&gt;75%). Surveillez vos tomates.</span>
+            <span><strong>Mémo :</strong> Les champignons aiment l'humidité (&gt;75%). Surveillez vos tomates.</span>
             <span className="text-[10px] bg-primary/10 text-primary px-2.5 py-1 rounded-xl font-bold">Conseil PWA</span>
           </div>
         </div>

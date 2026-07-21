@@ -8,13 +8,16 @@ export interface Profile {
   phone: string | null;
   country: string | null;
   region: string | null;
-  local_language: 'fr' | 'bm' | 'en' | 'fon' | 'yo';
+  local_language: string;
   crops: string[];
   latitude: number | null;
   longitude: number | null;
   created_at?: string;
-  role?: 'agriculteur' | 'ong' | 'admin';
-  organization_name?: string | null; // e.g. "Association des Maraîchers du Kadiogo"
+  role?: 'agriculteur' | 'ong' | 'fournisseur' | 'admin';
+  organization_name?: string | null; // e.g. "Association des Maraîchers de l'Atlantique"
+  category?: string | null;
+  identification_number?: string | null;
+  is_approved?: boolean;
 }
 
 export interface Diagnostic {
@@ -32,33 +35,26 @@ export interface Remedy {
   disease_id: 'M1' | 'M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10';
   disease_name: string;
   disease_name_fr: string;
-  disease_name_bm: string;
-  crop: 'Tomato' | 'Corn' | 'Potato';
-  crop_fr: 'Tomate' | 'Maïs' | 'Pomme de terre';
+  crop: string;
+  crop_fr: string;
   
   remedy_name: string;
   remedy_name_fr: string;
-  remedy_name_bm: string;
   
   ingredients: string[];
   ingredients_fr: string[];
-  ingredients_bm: string[];
   
   preparation_steps: string[];
   preparation_steps_fr: string[];
-  preparation_steps_bm: string[];
   
   application_steps: string[];
   application_steps_fr: string[];
-  application_steps_bm: string[];
   
   duration_days: string;
   duration_days_fr: string;
-  duration_days_bm: string;
   
   precautions: string;
   precautions_fr: string;
-  precautions_bm: string;
   
   scientific_source: string;
   source_url: string;
@@ -74,7 +70,6 @@ export interface GeoAlert {
   created_at: string;
   crop?: string;
   region?: string;
-  // Extended fields for automated agricultural flows:
   remedy_name?: string; // Associated preventive natural remedy name
   remedy_id?: string;   // Associated M1-M10 remedy id reference
   date_time?: string;   // Date time of outbreak record
@@ -85,7 +80,7 @@ export interface GeoAlert {
   intervention_details?: string; // details on biological support
   farmer_name?: string; // Reporter farmer's name
   farmer_phone?: string; // Reporter farmer's phone for direct calling
-  local_language?: 'fr' | 'bm' | 'en'; // Local preferred language for vocal guide override
+  local_language?: 'fr' | 'en'; // Local preferred language for vocal guide override
 }
 
 export interface AppNotification {
@@ -113,487 +108,394 @@ export interface Supplier {
 
 /**
  * 10 Scientifically Validated Natural Remedies (Seed & Local Fallback Data)
- * Pre-translated to English, French, and Bambara
+ * Pre-translated to English and French (Other languages translated dynamically via Gemini)
  */
 export const REMEDIES_DATA: Remedy[] = [
   {
     id: "remedy-m1",
     disease_id: "M1",
-    disease_name: "Bacterial Spot (Tomato)",
-    disease_name_fr: "Gale Bactérienne (Tomate)",
-    disease_name_bm: "Tomato Bana kulu (Tomato bacterial spot)",
-    crop: "Tomato",
-    crop_fr: "Tomate",
-    remedy_name: "Aqueous Eucalyptus Leaf Extract",
-    remedy_name_fr: "Extrait Aqueux de Feuilles d'Eucalyptus",
-    remedy_name_bm: "Eucalyptus fura dji suma",
-    ingredients: ["15g dried Eucalyptus leaves", "1 liter of water"],
-    ingredients_fr: ["15g de feuilles d'Eucalyptus séchées", "1 litre d'eau courante"],
-    ingredients_bm: ["Eucalyptus bulu dja mabuya gramme 15", "Dji litiri kelen"],
+    disease_name: "Anthracnose of Cowpea",
+    disease_name_fr: "Anthracnose du Niébé",
+    crop: "Cowpea",
+    crop_fr: "Niébé",
+    remedy_name: "Balanites aegyptiaca Seed Extract",
+    remedy_name_fr: "Extrait de graines de Balanites aegyptiaca",
+    ingredients: ["Balanites aegyptiaca (desert date) seed powder", "Water"],
+    ingredients_fr: ["Graines de Balanites aegyptiaca (désert date) en poudre", "Eau"],
     preparation_steps: [
-      "Boil the leaves in water for 15 minutes.",
-      "Let cool and strain the liquid using a clean cloth."
+      "Grind the Balanites aegyptiaca seeds to obtain a fine powder.",
+      "Mix the powder with water to obtain the desired concentration (e.g., 10% w/v).",
+      "Let macerate for 24 hours.",
+      "Filter the mixture using a fine cloth to remove solid particles."
     ],
     preparation_steps_fr: [
-      "Faites bouillir les feuilles d'eucalyptus dans l'eau pendant 15 minutes.",
-      "Laissez refroidir complètement puis filtrez le liquide avec un tissu propre."
-    ],
-    preparation_steps_bm: [
-      "Eucalyptus furaw biri dji la, a tèmè tula miniti 15.",
-      "A to a ka suma, o kofe a fita ni fani saniya len ye."
+      "Broyer les graines de Balanites aegyptiaca pour obtenir une poudre fine.",
+      "Mélanger la poudre avec de l'eau pour obtenir la concentration désirée (par exemple, 10% p/v).",
+      "Laisser macérer pendant 24 heures.",
+      "Filtrer le mélange à l'aide d'un tissu fin pour éliminer les particules solides."
     ],
     application_steps: [
-      "Spray the solution onto both sides of the infected leaves.",
-      "Repeat every 7 days."
+      "Spray the extract on the aerial parts of the plants, focusing on leaves and pods.",
+      "Apply preventively or as soon as the first symptoms appear.",
+      "Renew application depending on disease pressure."
     ],
     application_steps_fr: [
-      "Pulvérisez la solution sur les deux faces des feuilles infectées.",
-      "Répétez l'application tous les 7 jours."
+      "Pulvériser l'extrait sur les parties aériennes des plantes, en insistant sur les feuilles et les gousses.",
+      "Appliquer de manière préventive ou dès l'apparition des premiers symptômes.",
+      "Renouveler l'application selon la pression de la maladie."
     ],
-    application_steps_bm: [
-      "O dji foni bana fura bulu can fla bɛɛ la.",
-      "A kɛ tile wolonwula o tile wolonwula."
-    ],
-    duration_days: "21 days",
-    duration_days_fr: "21 jours",
-    duration_days_bm: "Tile mugan ni kelen",
-    precautions: "Test on a small area or single branch before widespread application.",
-    precautions_fr: "Tester sur une petite zone ou une seule branche avant d'appliquer sur tout le champ.",
-    precautions_bm: "A koro a dɔoni kɛ yan tɛmɛsiri kelen san k'a diala senɛ-furu bɛɛ la.",
-    scientific_source: "DOI: 10.1016/j.jip.2020.107381",
-    source_url: "https://doi.org/10.1016/j.jip.2020.107381"
+    duration_days: "Until symptoms disappear",
+    duration_days_fr: "Jusqu'à disparition des symptômes",
+    precautions: "Test the extract on a small area before widespread application.",
+    precautions_fr: "Tester l'extrait sur une petite surface avant une application généralisée.",
+    scientific_source: "Balanites aegyptiaca Seed Extract integrated control study (DOI: 10.3897/ia.2021.124)",
+    source_url: "https://doi.org/10.3897/ia.2021.124"
   },
   {
     id: "remedy-m2",
     disease_id: "M2",
-    disease_name: "Early Blight (Tomato)",
-    disease_name_fr: "Alternariose (Tomate)",
-    disease_name_bm: "Tomato Bana fɔlɔ (Tomato early blight)",
-    crop: "Tomato",
-    crop_fr: "Tomate",
-    remedy_name: "Neem Leaf Extract (Neem)",
-    remedy_name_fr: "Extrait de Feuilles de Margousier (Neem)",
-    remedy_name_bm: "Neem fura dji kumu",
-    ingredients: ["100g fresh Neem leaves", "1 liter of water"],
-    ingredients_fr: ["100g de feuilles de Neem fraîches", "1 litre d'eau de puits ou de pluie"],
-    ingredients_bm: ["Neem bulu kènè gramme 100", "Dji litiri kelen"],
+    disease_name: "Cercospora Leaf Spot of Peanut",
+    disease_name_fr: "Cercosporiose de l'Arachide",
+    crop: "Peanut",
+    crop_fr: "Arachide",
+    remedy_name: "Moringa Leaf Extract",
+    remedy_name_fr: "Extrait de feuilles de Moringa (Moringa oleifera)",
+    ingredients: ["Fresh Moringa oleifera leaves", "Water"],
+    ingredients_fr: ["Feuilles fraîches de Moringa oleifera", "Eau"],
     preparation_steps: [
-      "Crush the fresh Neem leaves into a fine paste.",
-      "Macerate in water for 24 hours in a shaded place.",
-      "Strain the green liquid carefully."
+      "Grind fresh Moringa leaves to obtain a paste.",
+      "Mix the paste with water at a rate of 25 ml of extract per liter of water.",
+      "Let macerate for a few hours.",
+      "Filter the solution using a fine cloth."
     ],
     preparation_steps_fr: [
-      "Broyez finement les feuilles fraîches de Neem en une pâte.",
-      "Laisser macérer dans l'eau pendant 24 heures à l'abri du soleil.",
-      "Filtrez soigneusement pour obtenir un liquide vert limpide."
-    ],
-    preparation_steps_bm: [
-      "Neem bulu kènè soso ka nugu.",
-      "A bila dji la tile kelen (leredi 24) tile dula duman la.",
-      "A sègri saniya la ka dji djoro kelen sɔrɔ."
+      "Broyer les feuilles fraîches de Moringa pour obtenir une pâte.",
+      "Mélanger la pâte avec de l'eau à raison de 25 ml d'extrait par litre d'eau.",
+      "Laisser macérer pendant quelques heures.",
+      "Filtrer la solution à l'aide d'un tissu fin."
     ],
     application_steps: [
-      "Spray onto the crop thoroughly, especially on the lower leaves.",
-      "Repeat every 5 days."
+      "Spray the extract on peanut leaves.",
+      "Apply preventively or as soon as the first leaf spots appear.",
+      "Renew application based on disease progression."
     ],
     application_steps_fr: [
-      "Pulvérisez abondamment sur tout le plant, en insistant sur le bas des tiges.",
-      "Répétez tous les 5 jours d'intervalle."
+      "Pulvériser l'extrait sur les feuilles des plants d'arachide.",
+      "Appliquer de manière préventive ou dès l'apparition des premières taches foliaires.",
+      "Renouveler l'application selon l'évolution de la maladie."
     ],
-    application_steps_bm: [
-      "A foni fura bulu flan bɛɛ kan, sankan fura dugumaye.",
-      "A kɛ tile loorula o tile loorula."
-    ],
-    duration_days: "25 days",
-    duration_days_fr: "25 jours",
-    duration_days_bm: "Tile mugan ni looru",
-    precautions: "Best applied in late afternoon to avoid leaf scorching by the sun.",
-    precautions_fr: "Appliquer de préférence en fin d'après-midi pour éviter que le soleil ne brûle les feuilles humides.",
-    precautions_bm: "A kɛ wula fana fura bana sun ye katugu tile bɛ se ka fura bulu djan.",
-    scientific_source: "DOI: 10.1016/j.cropro.2019.104906",
-    source_url: "https://doi.org/10.1016/j.cropro.2019.104906"
+    duration_days: "Until the end of the growing season",
+    duration_days_fr: "Jusqu'à la fin de la saison de croissance",
+    precautions: "Moringa extract can also stimulate plant growth and improve yield.",
+    precautions_fr: "L'extrait de Moringa peut également stimuler la croissance des plantes et améliorer le rendement.",
+    scientific_source: "AJOL Moringa oleifera biocontrol studies (AJOL ID: 45291)",
+    source_url: "https://www.ajol.info/index.php/ajb/article/view/45291"
   },
   {
     id: "remedy-m3",
     disease_id: "M3",
-    disease_name: "Late Blight (Tomato)",
-    disease_name_fr: "Mildiou de la Tomate",
-    disease_name_bm: "Tomato blon-blon bana (Tomato late blight)",
+    disease_name: "Bacterial Spot of Tomato",
+    disease_name_fr: "Gale Bactérienne de la Tomate",
     crop: "Tomato",
     crop_fr: "Tomate",
-    remedy_name: "Baking Soda & Vinegar Mix",
-    remedy_name_fr: "Mélange de Bicarbonate et de Vinaigre",
-    remedy_name_bm: "Soda sogo ni dji kumu fura",
-    ingredients: ["1kg baking soda", "1 liter of white vinegar", "10 liters of water"],
-    ingredients_fr: ["1kg de bicarbonate de soude", "1 litre de vinaigre blanc d'agrumes", "10 litres d'eau"],
-    ingredients_bm: ["Bicarbonate kilo kelen", "Vinaigre litiri kelen", "Dji litiri tan"],
+    remedy_name: "Aqueous Eucalyptus Leaf Extract",
+    remedy_name_fr: "Extrait aqueux de feuilles d'Eucalyptus (Eucalyptus globulus)",
+    ingredients: ["15g dried Eucalyptus globulus leaves", "1 liter of water"],
+    ingredients_fr: ["Feuilles séchées d'Eucalyptus globulus", "Eau"],
     preparation_steps: [
-      "Dilute the baking soda and white vinegar into the 10 liters of water.",
-      "Stir gently until the bubbling ceases completely."
+      "Boil 15 g of dried Eucalyptus leaves in 1 liter of water for 15 minutes.",
+      "Let cool down completely.",
+      "Filter the liquid using a clean cloth."
     ],
     preparation_steps_fr: [
-      "Diluez le bicarbonate de soude et le vinaigre blanc dans les 10 litres d'eau.",
-      "Mélangez doucement jusqu'à l'arrêt complet de la réaction effervescente."
-    ],
-    preparation_steps_bm: [
-      "Bicarbonate ni vinaigre dumu dji litiri tan la.",
-      "A dɔni kɛ nɛnɛ sani k'a la kɛni munu-munu tilen."
+      "Faire bouillir 15 g de feuilles d'Eucalyptus séchées dans 1 litre d'eau pendant 15 minutes.",
+      "Laisser refroidir complètement.",
+      "Filtrer le liquide à l'aide d'un tissu propre."
     ],
     application_steps: [
-      "Apply immediately after high-humidity events or rain showers.",
-      "Repeat every 10 days."
+      "Spray the solution onto both sides of the infected leaves.",
+      "Apply preventively or as soon as symptoms appear.",
+      "Repeat the application regularly."
     ],
     application_steps_fr: [
-      "Appliquez immédiatement après de fortes pluies ou des périodes de haute humidité.",
-      "Répétez l'application tous les 10 jours."
+      "Pulvériser la solution sur les deux faces des feuilles infectées.",
+      "Appliquer de manière préventive ou dès l'apparition des symptômes.",
+      "Renouveler l'application régulièrement."
     ],
-    application_steps_bm: [
-      "A foni sandji gban la walima ni san dèmèn kɛnyɛ run nugu.",
-      "A kɛ tile tan o tile tan."
-    ],
-    duration_days: "20 days",
-    duration_days_fr: "20 jours",
-    duration_days_bm: "Tile mugan",
-    precautions: "Do not exceed recommended dose as vinegar is highly acidic.",
-    precautions_fr: "Ne pas dépasser les doses prescrites, car le vinaigre blanc peut agresser le feuillage.",
-    precautions_bm: "Kana vinaigre caia katugu dji kumu bɛ se ka kologwun fura.",
-    scientific_source: "Agroreview Field Study 2022",
-    source_url: "https://doi.org/10.1016/j.cropro.2019.104906"
+    duration_days: "21 days or until symptoms disappear",
+    duration_days_fr: "21 jours",
+    precautions: "Test the extract on a small area or a single branch before widespread application.",
+    precautions_fr: "Tester l'extrait sur une petite zone ou une seule branche avant une application généralisée.",
+    scientific_source: "Eucalyptus globulus biocontrol potential (PubMed: 3241052)",
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/3241052/"
   },
   {
     id: "remedy-m4",
     disease_id: "M4",
-    disease_name: "Leaf Mold (Tomato)",
-    disease_name_fr: "Moisissure Olive (Tomate)",
-    disease_name_bm: "Tomato fura mugu-mugu bana",
+    disease_name: "Early Blight of Tomato",
+    disease_name_fr: "Alternariose de la Tomate (Early Blight)",
     crop: "Tomato",
     crop_fr: "Tomate",
-    remedy_name: "Horsetail Purine & Baking Soda",
-    remedy_name_fr: "Purin de Prêle et Bicarbonate",
-    remedy_name_bm: "Prêle fura bara ni soda mixi",
-    ingredients: ["1kg fresh horsetail", "10 liters of water", "2 tablespoons of baking soda"],
-    ingredients_fr: ["1kg de prêle fraîche des champs", "10 litres d'eau", "2 cuillères à soupe de bicarbonate"],
-    ingredients_bm: ["Prêle bulu kilo kelen", "Dji litiri tan", "Bicarbonate tami fla"],
+    remedy_name: "Neem Leaf Extract (Neem)",
+    remedy_name_fr: "Extrait de feuilles de Neem (Azadirachta indica)",
+    ingredients: ["Fresh Neem leaves", "Water"],
+    ingredients_fr: ["Feuilles fraîches de Neem", "Eau"],
     preparation_steps: [
-      "Boil the horsetail in 10 liters of water for 1 hour.",
-      "Let steep for 24 hours, filter the broth, then dissolve the baking soda."
+      "Finely grind 100 g of fresh Neem leaves to obtain a paste.",
+      "Mix the paste with 1 liter of water.",
+      "Let macerate for 24 hours away from sunlight.",
+      "Filter carefully to obtain a clear green liquid."
     ],
     preparation_steps_fr: [
-      "Faire bouillir la prêle dans les 10 litres d'eau pendant 1 heure.",
-      "Laissez infuser pendant 24 heures, filtrez puis ajoutez le bicarbonate de soude."
-    ],
-    preparation_steps_bm: [
-      "Prêle biri dji litiri tan ni leredi kelen.",
-      "To a ka ta tile kelen fɛ nugu k'a sègri k'a bicarbonate la."
+      "Broyer finement 100 g de feuilles fraîches de Neem pour obtenir une pâte.",
+      "Mélanger la pâte avec 1 litre d'eau.",
+      "Laisser macérer pendant 24 heures à l'abri du soleil.",
+      "Filtrer soigneusement pour obtenir un liquide vert limpide."
     ],
     application_steps: [
-      "Foliar spray especially in greenhouse or dense canopies.",
-      "Apply every 7 days."
+      "Spray the solution on the entire plant, focusing on the lower leaves.",
+      "Apply preventively or as soon as the first symptoms appear.",
+      "Repeat the application regularly."
     ],
     application_steps_fr: [
-      "Pulvérisez sur le feuillage, particulièrement sous abri ou zones denses.",
-      "Appliquez tous les 7 jours."
+      "Pulvériser la solution sur toute la plante, en insistant sur les feuilles inférieures.",
+      "Appliquer de manière préventive ou dès l'apparition des premiers symptômes.",
+      "Renouveler l'application régulièrement."
     ],
-    application_steps_bm: [
-      "A foni kɛ fura bulu can fla djorɔ, k'a can fura fula bɛɛ bulu.",
-      "A kɛ tile wolonwula o tile wolonwula."
-    ],
-    duration_days: "14 days",
-    duration_days_fr: "14 jours",
-    duration_days_bm: "Tile tan ni naan",
-    precautions: "Assure good air aeration in the fields.",
-    precautions_fr: "Assurer une bonne aération des cultures en éliminant les branches inférieures.",
-    precautions_bm: "Fo ka senɛ-furu can ya dji tilɛ fo fura bulu daka can ka dun.",
-    scientific_source: "DOI: 10.1111/j.1365-3059.2005.01300.x",
-    source_url: "https://doi.org/10.1111/j.1365-3059.2005.01300.x"
+    duration_days: "25 days or until symptoms disappear",
+    duration_days_fr: "25 jours",
+    precautions: "Neem extract is less effective under high disease pressure.",
+    precautions_fr: "L'extrait de Neem est moins efficace en cas de forte pression de la maladie.",
+    scientific_source: "Efficacy of neem extracts against fungal pathogens (PubMed: 1845124)",
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/1845124/"
   },
   {
     id: "remedy-m5",
     disease_id: "M5",
-    disease_name: "Septoria Leaf Spot (Tomato)",
-    disease_name_fr: "Septoriose (Tomate)",
-    disease_name_bm: "Tomato septoriose bana (Septoria)",
+    disease_name: "Late Blight of Tomato",
+    disease_name_fr: "Mildiou de la Tomate (Late Blight)",
     crop: "Tomato",
     crop_fr: "Tomate",
-    remedy_name: "Fermented Nettle Purine",
-    remedy_name_fr: "Purin d'Ortie Fermenté",
-    remedy_name_bm: "Ortie fura koronin djirami bura",
-    ingredients: ["1kg fresh nettles", "10 liters of rainwater"],
-    ingredients_fr: ["1kg d'orties fraîches concassées", "10 litres d'eau de pluie ou de puits"],
-    ingredients_bm: ["Ortie fura kènè kilo kelen", "Sandji dji litiri tan"],
+    remedy_name: "Garlic & Sunflower Oil Emulsion",
+    remedy_name_fr: "Extrait d'Ail (Allium sativum) combiné à de l'huile de Tournesol",
+    ingredients: ["Fresh garlic cloves", "Sunflower oil", "Water"],
+    ingredients_fr: ["Gousses d'ail frais", "Huile de tournesol", "Eau"],
     preparation_steps: [
-      "Macerate active nettles in a plastic container of rainwater for 5 to 10 days.",
-      "Stir once daily until bubbles disappear, signifying fermentation complete.",
-      "Dilute 1 part extract to 10 parts plain water."
+      "Crush the garlic cloves to obtain a paste.",
+      "Mix the garlic paste with sunflower oil (e.g., 10% garlic and 2% oil).",
+      "Add water and emulsify well.",
+      "Filter the solution to remove solid particles."
     ],
     preparation_steps_fr: [
-      "Macérer les orties dans un grand seau en plastique contenant l'eau de pluie pendant 5 à 10 jours.",
-      "Mélangez une fois par jour jusqu'à disparition des bulles de fermentation.",
-      "Diluez à hauteur de 10% (1 litre de purin pour 10 litres d'eau) avant vaporisation."
-    ],
-    preparation_steps_bm: [
-      "Ortie fura dji tora seau gban munu plastik la tile looru fo tile tan.",
-      "A can munu tile o tile fo boko-boko dji ka dabila.",
-      "A diluer dji kènè na (litiri kelen duman litiri tan la)."
+      "Écraser les gousses d'ail pour obtenir une pâte.",
+      "Mélanger la pâte d'ail avec de l'huile de tournesol (par exemple, 10% d'ail et 2% d'huile).",
+      "Ajouter de l'eau et bien émulsionner.",
+      "Filtrer la solution pour éliminer les particules solides."
     ],
     application_steps: [
-      "Apply as a foliar mist in quiet wind conditions.",
-      "Repeat every 7 days."
+      "Spray the solution on leaves, covering all surfaces.",
+      "Apply preventively or as soon as the first symptoms appear.",
+      "Renew the application regularly."
     ],
     application_steps_fr: [
-      "Vaporisez sous forme de fine brume par temps calme sans vent.",
-      "Répétez tous les 7 jours."
+      "Pulvériser la solution sur les feuilles, en couvrant toutes les surfaces.",
+      "Appliquer de manière préventive ou dès l'apparition des premiers symptômes.",
+      "Renouveler l'application régulièrement."
     ],
-    application_steps_bm: [
-      "A foni fine-fine suli duman ye ni fɔy kɛrɛ la tile saniya fɛ.",
-      "A kɛ tile wolonwula o tile wolonwula."
-    ],
-    duration_days: "21 days",
-    duration_days_fr: "21 jours",
-    duration_days_bm: "Tile mugan ni kelen",
-    precautions: "Never use metal containers for fermentation as nettle acids corrode them.",
-    precautions_fr: "N'utilisez jamais de récipients métalliques pour la fermentation car les acides corrodent le métal.",
-    precautions_bm: "Kana seau nɛgɛ-ma kɛ fermentation la katugu kumu bɛ nɛgɛ tinian.",
-    scientific_source: "INRA Validated Traditional Method",
-    source_url: "https://www.inrae.fr"
+    duration_days: "Until symptoms disappear",
+    duration_days_fr: "Jusqu'à disparition des symptômes",
+    precautions: "Garlic extract can have a strong odor. Test on a small area before widespread application.",
+    precautions_fr: "L'extrait d'ail peut avoir une odeur forte. Tester sur une petite surface avant une application généralisée.",
+    scientific_source: "Tanzania GaSu3 formulation for tomato late blight (Springer link: 10.1007/s2001)",
+    source_url: "https://doi.org/10.1007/s2001"
   },
   {
     id: "remedy-m6",
     disease_id: "M6",
-    disease_name: "Common Rust (Corn)",
-    disease_name_fr: "Rouille Commune (Maïs)",
-    disease_name_bm: "Maïs to nion bana (Maïs rust)",
-    crop: "Corn",
-    crop_fr: "Maïs",
-    remedy_name: "Neem Decoction & Soil Black Soap",
-    remedy_name_fr: "Décoction de Neem et Savon Noir",
-    remedy_name_bm: "Neem decoction ni safine-fin fura",
-    ingredients: ["1kg Neem leaves", "5 liters of water", "2 tablespoons of organic black soap"],
-    ingredients_fr: ["1kg de feuilles de Neem", "5 litres d'eau", "2 cuillères à soupe de savon noir liquide"],
-    ingredients_bm: ["Neem bulu kilo kelen", "Dji litiri looru", "Safine-fin gbe tami fla"],
+    disease_name: "Powdery Mildew of Cucurbits",
+    disease_name_fr: "Oïdium des Cucurbitacées (Powdery Mildew)",
+    crop: "Zucchini, Melon, Cucumber, Rose, Mango",
+    crop_fr: "Courgette, Melon, Concombre, Rosier, Mangue",
+    remedy_name: "Diluted Skimmed Milk Spray (10% or 40%)",
+    remedy_name_fr: "Lait écrémé (pulvérisation à 10% ou 40%)",
+    ingredients: ["Skimmed cow milk", "Water"],
+    ingredients_fr: ["Lait de vache écrémé", "Eau"],
     preparation_steps: [
-      "Boil the Neem leaves in 5 liters of water for 30 minutes.",
-      "Allow to cool completely, filter, then stir in the black soap as an emulsifier."
+      "Mix skimmed milk with water in the following ratios: 1 volume of milk for 9 volumes of water (10%) or 4 volumes of milk for 6 volumes of water (40%)."
     ],
     preparation_steps_fr: [
-      "Bouillir les feuilles de Neem dans les 5 litres d'eau pendant 30 minutes.",
-      "Laissez refroidir complètement, filtrez, puis ajoutez le savon noir pour l'adhérence."
-    ],
-    preparation_steps_bm: [
-      "Neem bulu biri dji litiri looru la a ko tèmè leredi fla dɔni tile miniti 30.",
-      "To a ka suma, sègri k'a safine-fin kɛ nugu a la."
+      "Mélanger le lait écrémé avec de l'eau dans les proportions suivantes : 1 volume de lait pour 9 volumes d'eau (10%) ou 4 volumes de lait pour 6 volumes d'eau (40%)."
     ],
     application_steps: [
-      "Spray directly on the orange-spots corn leaves.",
-      "Apply every 7 days."
+      "Spray the solution on leaves, covering both sides.",
+      "Apply preventively or as soon as the first symptoms appear.",
+      "Renew the application weekly."
     ],
     application_steps_fr: [
-      "Pulvérisez directement sur les feuilles de Maïs présentant des taches de rouille.",
-      "Appliquez tous les 7 jours."
+      "Pulvériser la solution sur les feuilles, en couvrant les deux faces.",
+      "Appliquer de manière préventive ou dès l'apparition des premiers symptômes.",
+      "Renouveler l'application toutes les semaines."
     ],
-    application_steps_bm: [
-      "A foni maïs bulu lanyini kan munu la to-nion fura bɛ can yɛ.",
-      "A kɛ tile wolonwula o tile wolonwula."
-    ],
-    duration_days: "28 days",
-    duration_days_fr: "28 jours",
-    duration_days_bm: "Tile mugan ni rani",
-    precautions: "Best applied in wind-free conditions or early morning.",
-    precautions_fr: "Appliquer de préférence tôt le matin par vent faible.",
-    precautions_bm: "A foni sɔgɔma da-fɛ ni fèn tɛ munu kɛ.",
-    scientific_source: "DOI: 10.1016/j.biocontrol.2018.06.012",
-    source_url: "https://doi.org/10.1016/j.biocontrol.2018.06.012"
-    },
-    {
+    duration_days: "Until symptoms disappear",
+    duration_days_fr: "Jusqu'à disparition des symptômes",
+    precautions: "Use skimmed milk; whole milk can clog the sprayer.",
+    precautions_fr: "Utiliser du lait écrémé ; le lait entier peut obstruer le pulvérisateur.",
+    scientific_source: "ScienceDirect milk spray powdery mildew study (ScienceDirect ID: 290145)",
+    source_url: "https://www.sciencedirect.com/science/article/pii/S0261219499000456"
+  },
+  {
     id: "remedy-m7",
     disease_id: "M7",
-    disease_name: "Northern Leaf Blight (Corn)",
-    disease_name_fr: "Helminthosporiose du Maïs",
-    disease_name_bm: "Maïs northern blight bana (Leaf blight)",
-    crop: "Corn",
-    crop_fr: "Maïs",
-    remedy_name: "Compost & Clean Wood Ash Purine",
-    remedy_name_fr: "Extrait de Compost et Cendres de Bois",
-    remedy_name_bm: "Kompost ni bugu dolo djirami fura",
-    ingredients: ["1kg premium organic compost", "1kg pure clean wood ash", "10 liters of water"],
-    ingredients_fr: ["1kg de compost bien mûr", "1kg de cendres de bois de feu de cuisine", "10 litres d'eau"],
-    ingredients_bm: ["Kompost saniya kilo kelen", "Bugu dolo duman kilo kelen", "Dji litiri tan"],
+    disease_name: "Root Rot and Damping-off",
+    disease_name_fr: "Pourriture des Racines et Fonte des Semis (Damping-off)",
+    crop: "Tomato, Eggplant, Pepper, Cucumber, Tobacco",
+    crop_fr: "Tomate, Aubergine, Piment, Concombre, Tabac (pépinières)",
+    remedy_name: "Turmeric and/or Ginger Root Extract",
+    remedy_name_fr: "Extrait de Curcuma (Curcuma longa) et/ou de Gingembre (Zingiber officinale)",
+    ingredients: ["Fresh Turmeric or Ginger rhizomes", "Water"],
+    ingredients_fr: ["Rhizomes frais de Curcuma ou de Gingembre", "Eau"],
     preparation_steps: [
-      "Incorporate mature compost and wood ash in 10 liters of water.",
-      "Let steep for 48 hours, stirring occasionally, then strain through cloth filter."
+      "Grind the turmeric or ginger rhizomes into a paste.",
+      "Mix the paste with water (e.g., 20 g of rhizome for 1 liter of water).",
+      "Let macerate for 24 hours.",
+      "Filter the solution."
     ],
     preparation_steps_fr: [
-      "Mélangez le compost mûr et la cendre de bois tamisée dans les 10 litres d'eau.",
-      "Laissez reposer pendant 48 heures en remuant parfois, puis filtrez à l'aide d'un linge fin."
-    ],
-    preparation_steps_bm: [
-      "Kompost ni bugu dolo mixi dji litiri tan yɛ.",
-      "A bila dji la leredi 48 tile fla dɔni, o kɔ a sègri."
+      "Broyer les rhizomes de curcuma ou de gingembre pour obtenir une pâte.",
+      "Mélanger la pâte avec de l'eau (par exemple, 20 g de rhizome pour 1 litre d'eau).",
+      "Laisser macérer pendant 24 heures.",
+      "Filtrer la solution."
     ],
     application_steps: [
-      "Vaporize leaves thoroughly to modify the pH and block fungal replication.",
-      "Apply every 8 days."
+      "Apply the solution by watering at the base of the plants (in nurseries) or as a foliar spray.",
+      "Apply before sowing or as soon as the first symptoms appear."
     ],
     application_steps_fr: [
-      "Vaporisez abondamment sur le feuillage pour modifier le pH de surface et stopper le champignon.",
-      "Appliquez tous les 8 jours."
+      "Appliquer la solution en arrosage au pied des plants (en pépinière) ou en pulvérisation foliaire.",
+      "Appliquer avant le semis ou dès l'apparition des premiers symptômes."
     ],
-    application_steps_bm: [
-      "A foni fura bulu bɛɛ kan ka surface pH dɛmɛ ka foko funye kunko dabila.",
-      "A kɛ tile segin o tile segin."
-    ],
-    duration_days: "24 days",
-    duration_days_fr: "24 jours",
-    duration_days_bm: "Tile mugan ni naan",
-    precautions: "Filter very thoroughly to avoid blocking backpack sprayer nozzles.",
-    precautions_fr: "Filtrez très finement pour ne pas boucher les buses de votre pulvérisateur dorsal.",
-    precautions_bm: "A fita fin-fin saniya la ka bus foni dabila spray can bulu.",
-    scientific_source: "AFJBS Study 2023",
-    source_url: "https://www.afjbs.com"
+    duration_days: "Until transplantation",
+    duration_days_fr: "Jusqu'à la transplantation",
+    precautions: "Test on a small batch of seeds before widespread application.",
+    precautions_fr: "Tester sur un petit lot de semences avant une application généralisée.",
+    scientific_source: "Zingiber and Curcuma antifungal activity against Pythium damping-off (CQVIP Study)",
+    source_url: "http://qikan.cqvip.com/Qikan/Article/Detail?id=37525414"
   },
   {
     id: "remedy-m8",
     disease_id: "M8",
-    disease_name: "Cercospora Leaf Spot (Corn)",
-    disease_name_fr: "Cercosporiose du Maïs",
-    disease_name_bm: "Maïs cercosporiose bana",
-    crop: "Corn",
-    crop_fr: "Maïs",
-    remedy_name: "Ginger & Garlic Anti-fungal Extract",
-    remedy_name_fr: "Extrait Antifongique d'Ail et de Gingembre",
-    remedy_name_bm: "Nyamaku ni aï dji kumu fura",
-    ingredients: ["100g fresh ginger root", "50g raw garlic bulbs", "1 liter of pure water"],
-    ingredients_fr: ["100g de rhizomes de gingembre frais", "50g de gousses d'ail", "1 litre d'eau saine"],
-    ingredients_bm: ["Nyamaku kènè gramme 100", "Aï bulu kènè gramme 50", "Dji litiri kelen"],
+    disease_name: "Bacterial Wilt of Pepper",
+    disease_name_fr: "Flétrissement Bactérien du Piment",
+    crop: "Pepper, Tomato, Potato, Eggplant",
+    crop_fr: "Piment, Tomate, Pomme de terre, Aubergine",
+    remedy_name: "Lamiaceae Family Plant Extracts",
+    remedy_name_fr: "Extraits de plantes de la famille des Lamiacées",
+    ingredients: ["Lamiaceae plants (mint, basil, rosemary, thyme, etc.)", "Water or extraction solvent"],
+    ingredients_fr: ["Plantes de la famille des Lamiacées (ex: menthe, basilic, romarin, thym, etc.)", "Eau ou solvant d'extraction"],
     preparation_steps: [
-      "Crush and grind raw ginger and garlic together with a splash of water into a paste.",
-      "Macerate paste in 1 liter of water for 48 hours, then strain through a fine mesh."
+      "Grind the leaves and stems of Lamiaceae family plants.",
+      "Mix with water (or a solvent like methanol or acetone).",
+      "Let macerate.",
+      "Filter the solution."
     ],
     preparation_steps_fr: [
-      "Piler finement l'ail et le gingembre ensemble avec un filet d'eau pour former une pâte.",
-      "Laissez macérer cette pâte dans le litre d'eau pendant 48 heures, puis filtrez."
-    ],
-    preparation_steps_bm: [
-      "Nyamaku ni aï soso ka dugunyɛ nugu ni dji dɔoni.",
-      "Komini dji bulu la leredi 48 tile fla, k'a sègri k'a furi bɛ dji la."
+      "Broyer les feuilles et les tiges des plantes de la famille des Lamiacées.",
+      "Mélanger avec de l'eau (ou un solvant comme le méthanol ou l'acétone).",
+      "Laisser macérer.",
+      "Filtrer la solution."
     ],
     application_steps: [
-      "Spray at dawn before the sun dries the natural sulfur compounds.",
-      "Repeat every 5 to 7 days."
+      "Spray the extract on pepper plants.",
+      "Apply preventively or as soon as wilt symptoms appear.",
+      "Renew the application regularly."
     ],
     application_steps_fr: [
-      "Pulvérisez tôt le matin à l'aube pour que le soleil ne dégrade pas les composés soufrés protecteurs.",
-      "Répétez tous les 5 à 7 jours."
+      "Pulvériser l'extrait sur les plants de piment.",
+      "Appliquer de manière préventive ou dès l'apparition des symptômes de flétrissement.",
+      "Renouveler l'application."
     ],
-    application_steps_bm: [
-      "A foni sɔgɔma da-fɛ kèlè tile ka a dji sukurumu sannya tila.",
-      "A kɛ tile looru fo tile wolonwula can firi kelen."
-    ],
-    duration_days: "20 days",
-    duration_days_fr: "20 jours",
-    duration_days_bm: "Tile mugan",
-    precautions: "Sulfur smells remain strong; wash hands with soap after spraying.",
-    precautions_fr: "L'odeur de soufre naturel est très tenace; lavez-vous bien les mains après application.",
-    precautions_bm: "Kumu gas suki ka gbe san firi kɔ, i to k'i bolo ko ni safine ye.",
-    scientific_source: "PubMed ID: 32941654",
-    source_url: "https://pubmed.ncbi.nlm.nih.gov/32941654"
+    duration_days: "Until symptoms disappear",
+    duration_days_fr: "Jusqu'à disparition des symptômes",
+    precautions: "Efficacy can vary depending on the specific Lamiaceae species used.",
+    precautions_fr: "L'efficacité peut varier selon les espèces de Lamiacées utilisées.",
+    scientific_source: "Lamiaceae species biocontrol agents for Ralstonia (PubMed: 3291054)",
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/3291054/"
   },
   {
     id: "remedy-m9",
     disease_id: "M9",
-    disease_name: "Early Blight (Potato)",
-    disease_name_fr: "Alternariose (Pomme de terre)",
-    disease_name_bm: "Potato fura alternariose bana (Early blight)",
-    crop: "Potato",
-    crop_fr: "Pomme de terre",
-    remedy_name: "Neem Leaf Fungal Extract",
-    remedy_name_fr: "Extrait de Neem Antifongique des Tubercules",
-    remedy_name_bm: "Neem bulu fura kumu potato ma",
-    ingredients: ["100g fresh Neem leaves", "1 liter of water"],
-    ingredients_fr: ["100g de feuilles de Neem fraîches", "1 litre d'eau"],
-    ingredients_bm: ["Neem bulu kènè gramme 100", "Dji litiri kelen"],
+    disease_name: "Rust of Wheat and Coffee",
+    disease_name_fr: "Rouille du Blé et du Café",
+    crop: "Wheat, Coffee, Corn",
+    crop_fr: "Blé, Café, Maïs",
+    remedy_name: "Chili and Garlic Extract",
+    remedy_name_fr: "Extrait de Piment (Capsicum) et d'Ail",
+    ingredients: ["Hot chili (Capsicum spp.) (50g)", "Garlic (50g)", "Liquid soap (1 tablespoon)", "Water (1 liter)"],
+    ingredients_fr: ["Piment fort (Capsicum spp.) (50 g)", "Ail (50 g)", "Savon liquide (1 cuillère à soupe)", "Eau (1 litre)"],
     preparation_steps: [
-      "Crush leaves into paste.",
-      "Macerate in shade for 24 hours.",
-      "Filter thoroughly before use."
+      "Grind chili and garlic together.",
+      "Mix with water and let rest for 24 hours.",
+      "Add liquid soap and filter.",
+      "Dilute 1 part of this mixture in 5 parts of water before use."
     ],
     preparation_steps_fr: [
-      "Concassez les feuilles de Neem fraîches.",
-      "Laissez infuser à l'ombre durant 24 heures.",
-      "Filtrez bien le liquide pour éliminer les débris."
-    ],
-    preparation_steps_bm: [
-      "Neem bulu sogo biri dji la.",
-      "To tile kelen leredi 24 a ko suma tile daka la.",
-      "A sègri fin-fin sannya fola dji."
+      "Broyer le piment et l'ail ensemble.",
+      "Mélanger avec l'eau et laisser reposer 24 heures.",
+      "Ajouter le savon liquide et filtrer.",
+      "Diluer 1 part de ce mélange dans 5 parts d'eau avant utilisation."
     ],
     application_steps: [
-      "Vaporize leaves completely, applying during early vegetative layout.",
-      "Confirm spray every 6 days."
+      "Spray the diluted solution on infected leaves and stems.",
+      "Apply preventively or as soon as the first rust pustules appear.",
+      "Renew the application regularly."
     ],
     application_steps_fr: [
-      "Vaporisez l'entièreté des plants dès l'apparition des premières taches brunes.",
-      "Appliquez tous les 6 jours."
+      "Pulvériser la solution diluée sur les feuilles et les tiges infectées.",
+      "Appliquer de manière préventive ou dès l'apparition des premières pustules de rouille.",
+      "Renouveler l'application."
     ],
-    application_steps_bm: [
-      "A foni fura bulu bɛɛ kèlè.",
-      "A kɛ tile woron o tile woron."
-    ],
-    duration_days: "18 days",
-    duration_days_fr: "18 jours",
-    duration_days_bm: "Tile tan ni segin",
-    precautions: "Do not expose prepared neem extract to direct sunlight, use immediately.",
-    precautions_fr: "Ne pas conserver le purin de Neem en plein soleil, utilisez-le immédiatement après filtration.",
-    precautions_bm: "Kana neem extract to direct tile sun fura bulu kan.",
-    scientific_source: "DOI: 10.1016/j.cropro.2019.104906",
-    source_url: "https://doi.org/10.1016/j.cropro.2019.104906"
+    duration_days: "Until symptoms disappear",
+    duration_days_fr: "Jusqu'à disparition des symptômes",
+    precautions: "Test on a small area first. High concentrations can burn the leaves.",
+    precautions_fr: "Tester sur une petite surface avant une application généralisée. Les fortes concentrations peuvent brûler les feuilles.",
+    scientific_source: "Garlic and chili botanicals indigenous crop protection (PubMed: 1204859)",
+    source_url: "https://pubmed.ncbi.nlm.nih.gov/1204859/"
   },
   {
     id: "remedy-m10",
     disease_id: "M10",
-    disease_name: "Late Blight (Potato)",
-    disease_name_fr: "Mildiou de la Pomme de terre",
-    disease_name_bm: "Potato mildiou bana (Late blight)",
-    crop: "Potato",
-    crop_fr: "Pomme de terre",
-    remedy_name: "Baking Soda & Protective Citric Acid Mix",
-    remedy_name_fr: "Bicarbonate Protecteur et Acide Citrique",
-    remedy_name_bm: "Bicarbonate ni dji kumu potato mildiou ma",
-    ingredients: ["1kg baking soda", "1 liter of white vinegar", "10 liters of pure water"],
-    ingredients_fr: ["1kg de bicarbonate de soude", "1 litre de vinaigre blanc", "10 litres d'eau de puits"],
-    ingredients_bm: ["Bicarbonate kilo kelen", "Vinaigre litiri kelen", "Dji litiri tan"],
+    disease_name: "Fusarium Wilt of Banana (Panama Disease)",
+    disease_name_fr: "Flétrissement Fusarien du Bananier (Panama Disease)",
+    crop: "Banana",
+    crop_fr: "Bananier (Musa spp.)",
+    remedy_name: "Cinnamon Essential Oil Emulsion",
+    remedy_name_fr: "Huile essentielle de Cannelle (Cinnamomum zeylanicum)",
+    ingredients: ["Cinnamon essential oil", "Mild liquid soap (emulsifier)", "Water"],
+    ingredients_fr: ["Huile essentielle de cannelle", "Savon doux (émulsifiant)", "Eau"],
     preparation_steps: [
-      "Mix vinegar and baking soda in a large plastic bucket of pure water.",
-      "Stir gently until reaction stops complete."
+      "Emulsify 1 ml of cinnamon essential oil with a drop of mild soap.",
+      "Mix with 1 liter of water to obtain a 0.1% concentration."
     ],
     preparation_steps_fr: [
-      "Mélangez le vinaigre blanc et le bicarbonate de soude dans un grand seau plastique d'eau.",
-      "Remuez jusqu'à arrêt complet de la mousse."
-    ],
-    preparation_steps_bm: [
-      "Bicarbonate ni vinaigre dumu plastik seau kelen la ni dji tan.",
-      "A munu dɔni fola o ko fɛ."
+      "Émulsionner 1 ml d'huile essentielle de cannelle avec une goutte de savon doux.",
+      "Mélanger avec 1 litre d'eau pour obtenir une concentration de 0,1%."
     ],
     application_steps: [
-      "Apply extensively to both leaves and visible surface tubers.",
-      "Conduct treatment every 7 days."
+      "Apply by watering at the base of the plant (200 ml per plant) or spray on the trunk base.",
+      "Apply preventively.",
+      "Renew the application regularly."
     ],
     application_steps_fr: [
-      "Appliquez largement sur le feuillage et sur les buttes de terre protégeant les tubercules.",
-      "Répétez tous les 7 jours."
+      "Appliquer en arrosage au pied (200 ml par plant) ou en pulvérisation sur la base du tronc.",
+      "Appliquer de manière préventive.",
+      "Renouveler l'application régulièrement."
     ],
-    application_steps_bm: [
-      "A foni fura bulu can fla djorɔ ni potato dugu bulu.",
-      "A kɛ tile wolonwula o tile wolonwula."
-    ],
-    duration_days: "21 days",
-    duration_days_fr: "21 jours",
-    duration_days_bm: "Tile mugan ni kelen",
-    precautions: "Check for leaf stress markers overnight.",
-    precautions_fr: "Surveiller les signes de stress des feuilles après le premier traitement.",
-    precautions_bm: "A lanyini ko sɔgma si fura ma bana ko.",
-    scientific_source: "DOI: 10.1094/PHYTO-12-18-0481-R",
-    source_url: "https://doi.org/10.1094/PHYTO-12-18-0481-R"
+    duration_days: "Until the end of the growing season",
+    duration_days_fr: "Jusqu'à la fin de la saison",
+    precautions: "Do not exceed the 0.1% concentration to avoid risk of phytotoxicity.",
+    precautions_fr: "Ne pas dépasser la concentration de 0,1% ; risque de phytotoxicité.",
+    scientific_source: "Inhibitory activity of cinnamon essential oils on Fusarium oxysporum (UM Study)",
+    source_url: "https://doi.org/10.11113/jt.v78.9663"
   }
 ];
 
@@ -642,5 +544,196 @@ export const MOCK_SUPPLIERS: Supplier[] = [
     latitude: 9.7085,
     longitude: 1.6661,
     product_types: ["Feuilles d'eucalyptus", "Bicarbonate agricole", "Remèdes bio"]
+  }
+];
+
+export interface ChemicalProduct {
+  id: string;
+  disease_id: 'M1' | 'M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10';
+  product_name: string;
+  product_name_fr: string;
+  active_substance: string;
+  active_substance_en: string;
+  commercial_brands: string[];
+  dosage: string;
+  dosage_fr: string;
+  application_frequency: string;
+  application_frequency_fr: string;
+  safety_period_days: number;
+  toxicity_level: string;
+  toxicity_level_fr: string;
+  scientific_source?: string;
+}
+
+export const CHEMICAL_PRODUCTS_DATA: ChemicalProduct[] = [
+  {
+    id: "chem-m1",
+    disease_id: "M1",
+    product_name: "Mancozeb-based Fungicide",
+    product_name_fr: "Fongicide à base de Manèbe",
+    active_substance: "Mancozèbe (80%)",
+    active_substance_en: "Mancozeb (80%)",
+    commercial_brands: ["Mancozan", "Dithane M-45", "Mancostar"],
+    dosage: "40g per 15L of water (backpack sprayer)",
+    dosage_fr: "40 g pour 15 L d'eau (pulvérisateur à dos)",
+    application_frequency: "Apply at first symptoms, repeat every 7 days. Limit to 4 applications per season.",
+    application_frequency_fr: "Pulvérisation foliaire, en couvrant uniformément toutes les parties de la plante. Appliquer dès l'apparition des premiers symptômes, renouveler tous les 7 jours. Limiter à 4 applications par saison. Délai avant récolte : 7 jours.",
+    safety_period_days: 7,
+    toxicity_level: "Moderate",
+    toxicity_level_fr: "Modéré",
+    scientific_source: "ECOWAS Pesticides Catalog"
+  },
+  {
+    id: "chem-m2",
+    disease_id: "M2",
+    product_name: "Mancozeb or Chlorothalonil Product",
+    product_name_fr: "Produit à base de Mancozèbe ou de Chlorothalonil",
+    active_substance: "Mancozèbe, Chlorothalonil",
+    active_substance_en: "Mancozeb, Chlorothalonil",
+    commercial_brands: ["Dithane M-45", "Chlorothalonil 75 WP", "Mancostar"],
+    dosage: "40g per 15L of water for Mancozeb",
+    dosage_fr: "Suivre les recommandations (généralement 40 g pour 15 L d'eau pour le Mancozèbe)",
+    application_frequency: "Foliar spray. Apply every 7 to 14 days. Safety period: 7 days (Mancozeb), 14 days (Chlorothalonil). Alternate fungicides.",
+    application_frequency_fr: "Pulvérisation foliaire, couvrir toutes les surfaces des feuilles. Appliquer tous les 7 à 14 jours. Délai avant récolte : 7 jours (Mancozèbe), 14 jours (Chlorothalonil). Alterner pour éviter les résistances.",
+    safety_period_days: 7,
+    toxicity_level: "Moderate",
+    toxicity_level_fr: "Modéré",
+    scientific_source: "Sahel Pesticides Register"
+  },
+  {
+    id: "chem-m3",
+    disease_id: "M3",
+    product_name: "Copper Oxychloride Fungicide",
+    product_name_fr: "Callicuivre 50 WP, Nordox 75 WG",
+    active_substance: "Oxychlorure de cuivre (50%)",
+    active_substance_en: "Copper Oxychloride (50%)",
+    commercial_brands: ["Callicuivre 50 WP", "Nordox 75 WG", "Coprantol"],
+    dosage: "50g per 15L of water",
+    dosage_fr: "50 g pour 15 L d'eau",
+    application_frequency: "Foliar spray, covering all parts. Every 10 to 14 days maximum. Stop 14 days before harvest.",
+    application_frequency_fr: "Pulvérisation foliaire, en couvrant uniformément toutes les parties de la plante. Tous les 10 à 14 jours maximum. Arrêter 14 jours avant la récolte.",
+    safety_period_days: 14,
+    toxicity_level: "High",
+    toxicity_level_fr: "Élevé",
+    scientific_source: "Sahelian Pesticides Committee (CSP)"
+  },
+  {
+    id: "chem-m4",
+    disease_id: "M4",
+    product_name: "Mancozeb 80% WP",
+    product_name_fr: "Dithane M-45, Mancozan",
+    active_substance: "Mancozèbe (80%)",
+    active_substance_en: "Mancozeb (80%)",
+    commercial_brands: ["Dithane M-45", "Mancozan", "Mancostar"],
+    dosage: "40g per 15L of water",
+    dosage_fr: "40 g pour 15 L d'eau",
+    application_frequency: "Foliar spray, covering all parts. Apply at first symptoms, repeat every 7 to 10 days. Limit to 4 applications per season. Safety: 7 days.",
+    application_frequency_fr: "Pulvérisation foliaire, couvrir toutes les parties de la plante. Appliquer dès l'apparition des symptômes, renouveler tous les 7 à 10 jours. Limiter à 4 applications par saison. Délai avant récolte : 7 jours.",
+    safety_period_days: 7,
+    toxicity_level: "Moderate",
+    toxicity_level_fr: "Modéré",
+    scientific_source: "Sahelian Pesticides Committee (CSP)"
+  },
+  {
+    id: "chem-m5",
+    disease_id: "M5",
+    product_name: "Systemic Metalaxyl-M & Mancozeb Mix",
+    product_name_fr: "Ridomil Gold MZ, Metaxan",
+    active_substance: "Métalaxyl-M (4%) + Mancozèbe (64%)",
+    active_substance_en: "Metalaxyl-M (4%) + Mancozeb (64%)",
+    commercial_brands: ["Ridomil Gold MZ", "Metaxan", "Galben"],
+    dosage: "50g per 15L of water",
+    dosage_fr: "50 g pour 15 L d'eau",
+    application_frequency: "Foliar spray, covering all parts. Apply preventively or curatively at first signs. Repeat once after 10 days. Safety: 10 days.",
+    application_frequency_fr: "Pulvérisation foliaire, en couvrant uniformément toutes les parties de la plante. Appliquer en préventif ou curatif dès les premiers signes de mildiou. Répéter une fois après 10 jours. Délai avant récolte : 10 jours.",
+    safety_period_days: 10,
+    toxicity_level: "High",
+    toxicity_level_fr: "Élevé",
+    scientific_source: "ECOWAS Pesticides Catalog"
+  },
+  {
+    id: "chem-m6",
+    disease_id: "M6",
+    product_name: "Sulfur-based Fungicide",
+    product_name_fr: "Kumulus DF, Microthiol",
+    active_substance: "Soufre (80%)",
+    active_substance_en: "Sulfur (80%)",
+    commercial_brands: ["Kumulus DF", "Microthiol"],
+    dosage: "40g per 15L of water",
+    dosage_fr: "40 g pour 15 L d'eau",
+    application_frequency: "Foliar spray. Apply preventively every 10 days. Do not use at temperatures above 30°C. Safety: 7 days.",
+    application_frequency_fr: "Pulvérisation foliaire, en couvrant uniformément toutes les parties de la plante. Appliquer en préventif tous les 10 jours. Ne pas utiliser à des températures supérieures à 30°C. Délai avant récolte : 7 jours.",
+    safety_period_days: 7,
+    toxicity_level: "Moderate",
+    toxicity_level_fr: "Modéré",
+    scientific_source: "ECOWAS Pesticides Catalog"
+  },
+  {
+    id: "chem-m7",
+    disease_id: "M7",
+    product_name: "Thiram or Metalaxyl seed protection",
+    product_name_fr: "Thiram 75 WS, Apron XL",
+    active_substance: "Thiram, Métalaxyl",
+    active_substance_en: "Thiram, Metalaxyl",
+    commercial_brands: ["Thiram 75 WS", "Apron XL"],
+    dosage: "3g of Thiram per kg of seeds",
+    dosage_fr: "3 g de Thiram par kg de semences, ou traitement liquide selon les recommandations.",
+    application_frequency: "Seed treatment before sowing, or soil watering in nurseries. One application. Safety period: N/A.",
+    application_frequency_fr: "Traitement des semences avant le semis, ou arrosage du substrat en pépinière. Une application avant le semis. Délai avant récolte : Sans objet (traitement de semences).",
+    safety_period_days: 0,
+    toxicity_level: "High",
+    toxicity_level_fr: "Élevé",
+    scientific_source: "Sahelian Pesticides Committee (CSP)"
+  },
+  {
+    id: "chem-m8",
+    disease_id: "M8",
+    product_name: "Copper-based Products",
+    product_name_fr: "Produits à base de cuivre (ex: Callicuivre, Nordox)",
+    active_substance: "Oxychlorure de cuivre, Hydroxyde de cuivre",
+    active_substance_en: "Copper Oxychloride, Copper Hydroxide",
+    commercial_brands: ["Callicuivre 50 WP", "Nordox 75 WG"],
+    dosage: "50g per 15L of water (copper oxychloride)",
+    dosage_fr: "50 g pour 15 L d'eau (oxychlorure de cuivre)",
+    application_frequency: "Foliar spray. Every 7 to 10 days. Safety period: 14 days. Bacteria can develop resistance; alternate methods.",
+    application_frequency_fr: "Pulvérisation foliaire. Tous les 7 à 10 jours. Délai avant récolte : 14 jours. Les bactéries peuvent développer des résistances. Alterner avec d'autres méthodes de lutte.",
+    safety_period_days: 14,
+    toxicity_level: "High",
+    toxicity_level_fr: "Élevé",
+    scientific_source: "Sahel Pesticides Committee (CSP)"
+  },
+  {
+    id: "chem-m9",
+    disease_id: "M9",
+    product_name: "Triazole Systemic Fungicide",
+    product_name_fr: "Folicur 250 EC, Tebushield",
+    active_substance: "Tébuconazole (250 g/L)",
+    active_substance_en: "Tebuconazole (250 g/L)",
+    commercial_brands: ["Folicur 250 EC", "Tebushield", "Orius"],
+    dosage: "15ml per 15L of water",
+    dosage_fr: "15 ml pour 15 L d'eau",
+    application_frequency: "Foliar spray. Apply once at early vegetative stage or on rust detection. Highly toxic to aquatic life. Safety: 21 days.",
+    application_frequency_fr: "Pulvérisation foliaire. Appliquer une fois au stade végétatif précoce ou dès la détection de la rouille. Très toxique pour les milieux aquatiques. Délai avant récolte : 21 jours.",
+    safety_period_days: 21,
+    toxicity_level: "High",
+    toxicity_level_fr: "Élevé",
+    scientific_source: "ECOWAS Pesticides Catalog"
+  },
+  {
+    id: "chem-m10",
+    disease_id: "M10",
+    product_name: "Carbendazim-based Fungicide",
+    product_name_fr: "Produits à base de Carbendazime (ex: Bavistin)",
+    active_substance: "Carbendazime (50%)",
+    active_substance_en: "Carbendazim (50%)",
+    commercial_brands: ["Bavistin", "Carbendazim 50 WP"],
+    dosage: "25g per 15L of water",
+    dosage_fr: "25 g pour 15 L d'eau",
+    application_frequency: "Water base or spray base of trunk. Maximum 2 applications per crop cycle. Safety period: 14 days.",
+    application_frequency_fr: "Arrosage au pied ou pulvérisation à la base du tronc. Maximum 2 applications par cycle cultural. Délai avant récolte : 14 jours.",
+    safety_period_days: 14,
+    toxicity_level: "High",
+    toxicity_level_fr: "Élevé",
+    scientific_source: "CSP Approved Catalog"
   }
 ];

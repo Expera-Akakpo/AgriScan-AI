@@ -54,7 +54,7 @@ export default function GeoAlertsMap({
   userLongitude,
   userRegionName 
 }: GeoAlertsMapProps) {
-  const [filter, setFilter] = useState<'all' | 'Tomato' | 'Corn' | 'Potato'>('all');
+  const [filter, setFilter] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
   
   // Selected alert for NGO verification overlay
@@ -118,6 +118,21 @@ export default function GeoAlertsMap({
 
   const [successMsg, setSuccessMsg] = useState("");
   
+  const getCropLabelFr = (crop: string | undefined) => {
+    if (!crop) return "Inconnu";
+    switch (crop) {
+      case 'Tomato': return 'Tomate';
+      case 'Corn': return 'Maïs';
+      case 'Potato': return 'Pomme de terre';
+      case 'Cowpea': return 'Niébé';
+      case 'Peanut': return 'Arachide';
+      case 'Squash': return 'Courge';
+      case 'Pepper': return 'Piment';
+      case 'Banana': return 'Banane';
+      default: return crop;
+    }
+  };
+
   // Refined Add Alert form coordinates
   const [newAlert, setNewAlert] = useState({
     disease: "Gale Bactérienne (Tomate)",
@@ -132,7 +147,7 @@ export default function GeoAlertsMap({
   const handleSubmitAlert = (e: FormEvent) => {
     e.preventDefault();
     onAddAlert({
-      disease: `${newAlert.disease} (${newAlert.crop === 'Tomato' ? 'Tomate' : newAlert.crop === 'Corn' ? 'Maïs' : 'Pomme de terre'})`,
+      disease: `${newAlert.disease} (${getCropLabelFr(newAlert.crop)})`,
       latitude: Number(newAlert.latitude),
       longitude: Number(newAlert.longitude),
       radius_km: Number(newAlert.radius_km),
@@ -265,11 +280,11 @@ export default function GeoAlertsMap({
       </div>
 
       {userRole === 'ong' && (
-        <div className="bg-[#E3F2FD] border border-blue-200 p-4 rounded-2xl flex items-start gap-3">
-          <Shield className="h-5 w-5 text-[#1565C0] shrink-0 mt-0.5" />
+        <div className="bg-blue-50/70 border border-blue-200 p-4 rounded-2xl flex items-start gap-3">
+          <Shield className="h-5 w-5 text-blue-700 shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-xs font-black text-[#1565C0] uppercase">Compte ONG Activé ({userOrganizationName || "Conseil local"})</h4>
-            <p className="text-[11px] text-[#283593] font-bold mt-0.5">
+            <h4 className="text-xs font-black text-blue-700 uppercase">Compte ONG Activé ({userOrganizationName || "Conseil local"})</h4>
+            <p className="text-[11px] text-blue-900 font-bold mt-0.5">
               Vous bénéficiez de droits de priorité pour les interventions. Vous pouvez valider scientifiquement les foyers et renseigner les remèdes ou plans d'actions biologiques pour protéger les paysans.
             </p>
           </div>
@@ -284,48 +299,37 @@ export default function GeoAlertsMap({
       )}
 
       {/* Filter Options */}
-      <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+      <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
         <span className="text-xs text-stone-500 mr-1.5 flex items-center gap-1 shrink-0 font-bold">
           <Filter className="h-3 w-3" /> Filtrer :
         </span>
-        <button
-          onClick={() => setFilter('all')}
-          className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0 transition ${
-            filter === 'all' ? 'bg-[#1B5E20] text-white shadow-xs' : 'bg-stone-100 text-[#5D4037] hover:bg-stone-200'
-          }`}
-        >
-          Tous ({alerts.length})
-        </button>
-        <button
-          onClick={() => setFilter('Tomato')}
-          className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0 transition ${
-            filter === 'Tomato' ? 'bg-[#1B5E20] text-white shadow-xs' : 'bg-stone-100 text-[#5D4037] hover:bg-stone-200'
-          }`}
-        >
-          🍅 Tomates
-        </button>
-        <button
-          onClick={() => setFilter('Corn')}
-          className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0 transition ${
-            filter === 'Corn' ? 'bg-[#1B5E20] text-white shadow-xs' : 'bg-stone-100 text-[#5D4037] hover:bg-stone-200'
-          }`}
-        >
-          🌽 Maïs
-        </button>
-        <button
-          onClick={() => setFilter('Potato')}
-          className={`px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0 transition ${
-            filter === 'Potato' ? 'bg-[#1B5E20] text-white shadow-xs' : 'bg-stone-100 text-[#5D4037] hover:bg-stone-200'
-          }`}
-        >
-          🥔 Pomme de Terre
-        </button>
+        {[
+          { id: 'all', label: `Tous (${alerts.length})` },
+          { id: 'Tomato', label: '🍅 Tomates' },
+          { id: 'Corn', label: '🌽 Maïs' },
+          { id: 'Potato', label: '🥔 Pomme de Terre' },
+          { id: 'Cowpea', label: '🌱 Niébé' },
+          { id: 'Peanut', label: '🥜 Arachide' },
+          { id: 'Squash', label: '🎃 Courge' },
+          { id: 'Pepper', label: '🌶️ Piment' },
+          { id: 'Banana', label: '🍌 Banane' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            onClick={() => setFilter(item.id)}
+            className={`px-4 py-1.5 rounded-xl text-xs font-black cursor-pointer shrink-0 transition ${
+              filter === item.id ? 'bg-primary text-white shadow-xs' : 'bg-stone-100 text-earth hover:bg-stone-200'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         
         {/* Alerts Visual Map Radar - spans 5 cols */}
-        <div className="lg:col-span-5 bg-[#FFF8E1] border border-earth/15 rounded-3xl p-5 flex flex-col justify-between items-center relative overflow-hidden min-h-[260px] shadow-inner">
+        <div className="lg:col-span-5 bg-cream border border-earth/15 rounded-3xl p-5 flex flex-col justify-between items-center relative overflow-hidden min-h-[260px] shadow-inner">
           <div className="absolute inset-0 opacity-12 bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:20px_20px]"></div>
           
           <div className="relative w-full flex items-center justify-between z-10">
@@ -364,7 +368,7 @@ export default function GeoAlertsMap({
                   <AlertTriangle className={`h-55 w-5.5 drop-shadow-md animate-bounce ${isUrgent ? 'text-red-650 fill-red-100' : 'text-mango fill-white'}`} style={{ animationDelay: `${idx * 200}ms` }} />
                   
                   <div className="hidden group-hover:block absolute bg-stone-900/95 text-white text-[10px] p-2.5 rounded-xl -mt-14 -ml-16 w-36 text-left shadow-2xl z-50 border border-white/10 leading-tight">
-                    <p className="font-extrabold text-[#F9A825] truncate">{alert.disease}</p>
+                    <p className="font-extrabold text-mango truncate">{alert.disease}</p>
                     <p className="text-[9px] mt-0.5 text-stone-300">Entouré : {distance} km</p>
                   </div>
                 </div>
@@ -372,7 +376,7 @@ export default function GeoAlertsMap({
             })}
           </div>
 
-          <div className="w-full text-center text-[10px] text-[#5D4037] z-10 font-bold bg-white/70 backdrop-blur-xs py-1.5 px-3 rounded-xl border border-earth/5">
+          <div className="w-full text-center text-[10px] text-earth z-10 font-bold bg-white/70 backdrop-blur-xs py-1.5 px-3 rounded-xl border border-earth/5">
             <span>📡 Alerte active : Rayon utile de {newAlert.radius_km} km</span>
           </div>
         </div>
@@ -411,7 +415,7 @@ export default function GeoAlertsMap({
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h4 className="text-xs font-black text-[#3E2723]">{alert.disease}</h4>
+                          <h4 className="text-xs font-black text-soil">{alert.disease}</h4>
                           {isClose && (
                             <span className="bg-red-600 text-white text-[8px] font-black uppercase px-1.5 py-0.5 rounded-md animate-pulse">
                               Danger &lt;40km
@@ -436,7 +440,7 @@ export default function GeoAlertsMap({
                     </div>
 
                     <span className={`text-[9.5px] px-2 py-0.5 rounded-lg border font-bold shadow-xs whitespace-nowrap ${getCropColor(alert.crop)}`}>
-                      {alert.crop === 'Tomato' ? '🍅 Tomate' : alert.crop === 'Corn' ? '🌽 Maïs' : '🥔 Patate'}
+                      {getCropLabelFr(alert.crop)}
                     </span>
                   </div>
 
@@ -453,7 +457,7 @@ export default function GeoAlertsMap({
                       {alert.farmer_phone ? (
                         <a 
                           href={`tel:${alert.farmer_phone}`}
-                          className="inline-flex items-center gap-1.5 bg-[#1B5E20] hover:bg-[#2E7D32] text-white font-black text-[9.5px] uppercase py-1 px-2.5 rounded-lg transition shadow-xs"
+                          className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary/95 text-white font-black text-[9.5px] uppercase py-1 px-2.5 rounded-lg transition shadow-xs"
                           title={`Appeler directement ${alert.farmer_name || 'le maraîcher'}`}
                         >
                           <Phone className="h-3 w-3 animate-pulse" />
@@ -468,7 +472,7 @@ export default function GeoAlertsMap({
                   {/* Registered natural remedy info */}
                   {alert.remedy_name && (
                     <div className="bg-white/80 p-2.5 rounded-xl border border-stone-200 text-[11px] text-stone-700 font-medium">
-                      <span className="font-black text-soil block uppercase text-[9.5px] tracking-wide">🌱 Traitement Naturel Préventif Recommandé :</span>
+                      <span className="font-black text-soil block uppercase text-[9.5px] tracking-wide">Traitement Naturel Préventif Recommandé :</span>
                       <p className="mt-0.5 italic">{alert.remedy_name}</p>
                     </div>
                   )}
@@ -486,7 +490,7 @@ export default function GeoAlertsMap({
                         </div>
                         {/* Native Multi-lingual Audio Translation Player Bar */}
                         <div className="flex flex-col gap-1 mt-1 pt-1.5 border-t border-green-200/50">
-                          <span className="text-[8.5px] text-green-700/80 font-black uppercase tracking-wider">🗣️ Écouter le message de validation :</span>
+                          <span className="text-[8.5px] text-green-700/80 font-black uppercase tracking-wider">Écouter le message de validation :</span>
                           <div className="flex flex-wrap gap-1.5">
                             <button
                               onClick={() => speakAlertNotes(alert.id, alert.ngo_notes, 'confirm', 'fr')}
@@ -496,7 +500,7 @@ export default function GeoAlertsMap({
                                   : 'bg-green-100 text-green-800 hover:bg-green-200'
                               }`}
                             >
-                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'confirm' && activeSpeechInfo?.lang === 'fr' ? '■ Arrêter' : 'Français 🔊'}
+                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'confirm' && activeSpeechInfo?.lang === 'fr' ? '■ Arrêter' : 'Français'}
                             </button>
                             <button
                               onClick={() => speakAlertNotes(alert.id, alert.ngo_notes, 'confirm', 'bm')}
@@ -506,7 +510,7 @@ export default function GeoAlertsMap({
                                   : 'bg-green-100 text-green-800 hover:bg-green-200'
                               }`}
                             >
-                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'confirm' && activeSpeechInfo?.lang === 'bm' ? '■ Arrêter' : 'Dioula/Bambara 🔊'}
+                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'confirm' && activeSpeechInfo?.lang === 'bm' ? '■ Arrêter' : 'Dioula/Bambara'}
                             </button>
                             <button
                               onClick={() => speakAlertNotes(alert.id, alert.ngo_notes, 'confirm', 'moore')}
@@ -516,7 +520,7 @@ export default function GeoAlertsMap({
                                   : 'bg-green-100 text-green-800 hover:bg-green-200'
                               }`}
                             >
-                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'confirm' && activeSpeechInfo?.lang === 'moore' ? '■ Arrêter' : 'Mooré 🔊'}
+                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'confirm' && activeSpeechInfo?.lang === 'moore' ? '■ Arrêter' : 'Mooré'}
                             </button>
                           </div>
                         </div>
@@ -539,7 +543,7 @@ export default function GeoAlertsMap({
                         </div>
                         {/* Native Multi-lingual Audio Translation Player Bar */}
                         <div className="flex flex-col gap-1 mt-1 pt-1.5 border-t border-blue-200/50">
-                          <span className="text-[8.5px] text-blue-700/80 font-black uppercase tracking-wider">🗣️ Écouter le secours d'urgence :</span>
+                          <span className="text-[8.5px] text-blue-700/80 font-black uppercase tracking-wider">Écouter le secours d'urgence :</span>
                           <div className="flex flex-wrap gap-1.5">
                             <button
                               onClick={() => speakAlertNotes(alert.id, alert.intervention_details, 'intervention', 'fr')}
@@ -549,7 +553,7 @@ export default function GeoAlertsMap({
                                   : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
                               }`}
                             >
-                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'intervention' && activeSpeechInfo?.lang === 'fr' ? '■ Arrêter' : 'Français 🔊'}
+                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'intervention' && activeSpeechInfo?.lang === 'fr' ? '■ Arrêter' : 'Français'}
                             </button>
                             <button
                               onClick={() => speakAlertNotes(alert.id, alert.intervention_details, 'intervention', 'bm')}
@@ -559,7 +563,7 @@ export default function GeoAlertsMap({
                                   : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
                               }`}
                             >
-                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'intervention' && activeSpeechInfo?.lang === 'bm' ? '■ Arrêter' : 'Dioula 🔊'}
+                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'intervention' && activeSpeechInfo?.lang === 'bm' ? '■ Arrêter' : 'Dioula'}
                             </button>
                             <button
                               onClick={() => speakAlertNotes(alert.id, alert.intervention_details, 'intervention', 'moore')}
@@ -569,7 +573,7 @@ export default function GeoAlertsMap({
                                   : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
                               }`}
                             >
-                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'intervention' && activeSpeechInfo?.lang === 'moore' ? '■ Arrêter' : 'Mooré 🔊'}
+                              {activeSpeechInfo?.id === alert.id && activeSpeechInfo?.type === 'intervention' && activeSpeechInfo?.lang === 'moore' ? '■ Arrêter' : 'Mooré'}
                             </button>
                           </div>
                         </div>
@@ -628,10 +632,24 @@ export default function GeoAlertsMap({
                     if (selected === "Corn") {
                       defaultDisease = "Rouille Commune";
                       defaultRemedy = "Décoction de Neem et Savon Noir";
-                    }
-                    if (selected === "Potato") {
+                    } else if (selected === "Potato") {
                       defaultDisease = "Mildiou de la patate";
                       defaultRemedy = "Bicarbonate Protecteur et Acide Citrique";
+                    } else if (selected === "Cowpea") {
+                      defaultDisease = "Anthracnose du Niébé";
+                      defaultRemedy = "Extrait de graines de Balanites aegyptiaca";
+                    } else if (selected === "Peanut") {
+                      defaultDisease = "Cercosporiose de l'Arachide";
+                      defaultRemedy = "Extrait de feuilles de Moringa";
+                    } else if (selected === "Squash") {
+                      defaultDisease = "Oïdium des Cucurbitacées";
+                      defaultRemedy = "Lait de vache écrémé";
+                    } else if (selected === "Pepper") {
+                      defaultDisease = "Flétrissement Bactérien du Piment";
+                      defaultRemedy = "Extraits de plantes de la famille des Lamiacées";
+                    } else if (selected === "Banana") {
+                      defaultDisease = "Maladie de Panama (Fusariose)";
+                      defaultRemedy = "Solutions de Bio-fumigation";
                     }
                     setNewAlert({ ...newAlert, crop: selected, disease: defaultDisease, remedy_name: defaultRemedy });
                   }}
@@ -640,12 +658,17 @@ export default function GeoAlertsMap({
                   <option value="Tomato">Tomate (Tomato)</option>
                   <option value="Corn">Maïs (Corn)</option>
                   <option value="Potato">Pomme de Terre (Potato)</option>
+                  <option value="Cowpea">Niébé (Cowpea)</option>
+                  <option value="Peanut">Arachide (Peanut)</option>
+                  <option value="Squash">Courge (Squash)</option>
+                  <option value="Pepper">Piment (Pepper)</option>
+                  <option value="Banana">Banane (Banana)</option>
                 </select>
               </div>
 
               <div>
                 <label className="text-[11.5px] font-black text-stone-600 block mb-1">Pathologie Diagnostiquée</label>
-                {newAlert.crop === "Tomato" ? (
+                {newAlert.crop === "Tomato" && (
                   <select
                     value={newAlert.disease}
                     onChange={(e) => {
@@ -661,7 +684,8 @@ export default function GeoAlertsMap({
                     <option value="Alternariose">Alternariose (Early Blight)</option>
                     <option value="Mildiou de la tomate">Mildiou de la Tomate (Late Blight)</option>
                   </select>
-                ) : newAlert.crop === "Corn" ? (
+                )}
+                {newAlert.crop === "Corn" && (
                   <select
                     value={newAlert.disease}
                     onChange={(e) => {
@@ -677,7 +701,8 @@ export default function GeoAlertsMap({
                     <option value="Northern Leaf Blight">Northern Leaf Blight (Helminthosporiose)</option>
                     <option value="Cercosporiose">Cercosporiose (Cercospora Spot)</option>
                   </select>
-                ) : (
+                )}
+                {newAlert.crop === "Potato" && (
                   <select
                     value={newAlert.disease}
                     onChange={(e) => {
@@ -690,6 +715,51 @@ export default function GeoAlertsMap({
                   >
                     <option value="Alternariose de la patate">Alternariose (Early Blight)</option>
                     <option value="Mildiou de la patate">Mildiou de la Patate (Late Blight)</option>
+                  </select>
+                )}
+                {newAlert.crop === "Cowpea" && (
+                  <select
+                    value={newAlert.disease}
+                    onChange={(e) => setNewAlert({ ...newAlert, disease: e.target.value, remedy_name: "Extrait de graines de Balanites aegyptiaca" })}
+                    className="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg p-2.5 text-stone-700 font-semibold focus:outline-none"
+                  >
+                    <option value="Anthracnose du Niébé">Anthracnose du Niébé</option>
+                  </select>
+                )}
+                {newAlert.crop === "Peanut" && (
+                  <select
+                    value={newAlert.disease}
+                    onChange={(e) => setNewAlert({ ...newAlert, disease: e.target.value, remedy_name: "Extrait de feuilles de Moringa" })}
+                    className="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg p-2.5 text-stone-700 font-semibold focus:outline-none"
+                  >
+                    <option value="Cercosporiose de l'Arachide">Cercosporiose de l'Arachide</option>
+                  </select>
+                )}
+                {newAlert.crop === "Squash" && (
+                  <select
+                    value={newAlert.disease}
+                    onChange={(e) => setNewAlert({ ...newAlert, disease: e.target.value, remedy_name: "Lait de vache écrémé" })}
+                    className="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg p-2.5 text-stone-700 font-semibold focus:outline-none"
+                  >
+                    <option value="Oïdium des Cucurbitacées">Oïdium des Cucurbitacées</option>
+                  </select>
+                )}
+                {newAlert.crop === "Pepper" && (
+                  <select
+                    value={newAlert.disease}
+                    onChange={(e) => setNewAlert({ ...newAlert, disease: e.target.value, remedy_name: "Extraits de plantes de la famille des Lamiacées" })}
+                    className="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg p-2.5 text-stone-700 font-semibold focus:outline-none"
+                  >
+                    <option value="Flétrissement Bactérien du Piment">Flétrissement Bactérien du Piment</option>
+                  </select>
+                )}
+                {newAlert.crop === "Banana" && (
+                  <select
+                    value={newAlert.disease}
+                    onChange={(e) => setNewAlert({ ...newAlert, disease: e.target.value, remedy_name: "Solutions de Bio-fumigation" })}
+                    className="w-full text-xs bg-stone-50 border border-stone-200 rounded-lg p-2.5 text-stone-700 font-semibold focus:outline-none"
+                  >
+                    <option value="Maladie de Panama (Fusariose)">Maladie de Panama (Fusariose)</option>
                   </select>
                 )}
               </div>
